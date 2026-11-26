@@ -1,0 +1,306 @@
+{
+  "$schema": "citadels.characters.v1",
+  "characters": [
+    {
+      "id": "assassin",
+      "rank": 1,
+      "name": "Assassin",
+      "summary": "Name another character to assassinate. The named character is skipped entirely this round and never reveals their card.",
+      "timing": "duringOwnTurn",
+      "usageLimit": "oncePerTurn",
+      "targeting": { "type": "character", "restrictions": [] },
+      "notes": ["The assassinated player's turn is entirely skipped later this round; they do not gather resources, build, or use their ability."]
+    },
+    {
+      "id": "witch",
+      "rank": 1,
+      "name": "Witch",
+      "summary": "First gather your own resources, then name a character to bewitch; your turn is put on hold. When the bewitched character is called, they only gather resources and their turn ends immediately (no build, no ability). You then resume your turn playing as that character: use their abilities/restrictions, their hand and city, your own gold stash.",
+      "timing": "afterResourceGathering",
+      "usageLimit": "oncePerTurn",
+      "targeting": { "type": "character", "restrictions": [] },
+      "notes": [
+        "Only resource-gathering district effects (Gold Mine, Library, Observatory) may be used by the bewitched player before control passes.",
+        "If the bewitched character is King/Patrician, they still take the crown; if Emperor, the Witch's controller chooses who receives the crown and takes the resource.",
+        "You cannot use unique district effects owned by the bewitched player.",
+        "If the named character is not in play this round, the Witch does not resume a turn."
+      ]
+    },
+    {
+      "id": "magistrate",
+      "rank": 1,
+      "name": "Magistrate",
+      "summary": "Take 3 warrant markers and secretly assign them face-down to 3 different character cards; exactly one is the signed warrant (the real target). If the targeted player pays to build a district this turn, you may reveal the signed warrant to confiscate that district into your own city for free instead.",
+      "timing": "duringOwnTurn",
+      "usageLimit": "oncePerTurn",
+      "targeting": { "type": "character", "restrictions": ["cannotTargetOwnCharacterRevealLater"], "targetCount": 3 },
+      "notes": [
+        "Only the first district the targeted player pays to build each turn can be confiscated.",
+        "The confiscated district still counts toward the targeted player's build limit; they get their gold back.",
+        "Cannot confiscate a district identical in name to one already in the Magistrate's city."
+      ]
+    },
+    {
+      "id": "thief",
+      "rank": 2,
+      "name": "Thief",
+      "summary": "Name another character to rob. When that character is revealed to take their turn, immediately take all of their gold.",
+      "timing": "duringOwnTurn",
+      "usageLimit": "oncePerTurn",
+      "targeting": { "type": "character", "restrictions": ["cannotTargetRank1", "cannotTargetKilled", "cannotTargetBewitched"] }
+    },
+    {
+      "id": "spy",
+      "rank": 2,
+      "name": "Spy",
+      "summary": "Choose another player and name a district type. Look at their hand; for each card of that type, take 1 gold from their stash and gain 1 card from the deck.",
+      "timing": "duringOwnTurn",
+      "usageLimit": "oncePerTurn",
+      "targeting": { "type": "playerAndDistrictType", "restrictions": [] },
+      "notes": ["If the target has fewer gold than matching cards, take all their gold but still gain a card per matching card."]
+    },
+    {
+      "id": "blackmailer",
+      "rank": 2,
+      "name": "Blackmailer",
+      "summary": "Take 2 threat markers and secretly assign them to 2 different character cards; one shows the flowered lace (the real target), the other is a decoy — both players are threatened. A threatened player must resolve the threat before using abilities or building: they may bribe you with half their gold (rounded down) to remove the marker unrevealed, or you may reveal it — if it is the flowered lace, you take all their gold.",
+      "timing": "duringOwnTurn",
+      "usageLimit": "oncePerTurn",
+      "targeting": { "type": "character", "restrictions": ["cannotTargetRank1", "cannotTargetKilled", "cannotTargetBewitched"], "targetCount": 2 },
+      "notes": ["A threatened player may only use resource-gathering district effects (Gold Mine, Library, Observatory) before resolving the threat."]
+    },
+    {
+      "id": "magician",
+      "rank": 3,
+      "name": "Magician",
+      "summary": "Either exchange your entire hand with another player's hand, or discard any number of cards face-down to gain an equal number of new cards from the deck.",
+      "timing": "duringOwnTurn",
+      "usageLimit": "oncePerTurn",
+      "targeting": { "type": "playerOrNone", "restrictions": [] }
+    },
+    {
+      "id": "wizard",
+      "rank": 3,
+      "name": "Wizard",
+      "summary": "Look at another player's hand and choose one card. Either pay to build it immediately in your city (not counting toward your build limit) or add it to your hand.",
+      "timing": "duringOwnTurn",
+      "usageLimit": "oncePerTurn",
+      "targeting": { "type": "player", "restrictions": [] },
+      "notes": ["Districts built this turn may duplicate a district already in the Wizard's city."]
+    },
+    {
+      "id": "seer",
+      "rank": 3,
+      "name": "Seer",
+      "summary": "Take 1 random card from each other player's hand into your own hand. Then give back 1 card from your hand to each player you took from (not necessarily the same card).",
+      "timing": "duringOwnTurn",
+      "usageLimit": "oncePerTurn",
+      "targeting": { "type": "allOtherPlayers", "restrictions": [] },
+      "buildLimitOverride": 2,
+      "notes": ["A player with 0 cards in hand is skipped (no card taken, none given)."]
+    },
+    {
+      "id": "king",
+      "rank": 4,
+      "name": "King",
+      "summary": "Gain 1 gold per Noble district in your city. At some point this turn you must take the crown and become the crowned player.",
+      "timing": "anytime",
+      "usageLimit": "passiveIncome",
+      "mustTakeCrown": true,
+      "incomeDistrictType": "Noble",
+      "incomeResource": "gold",
+      "notes": [
+        "If killed, you skip your turn but still take the crown when revealed at end of round.",
+        "If discarded face-up during selection, re-draw a replacement face-up discard and shuffle the King back into the deck."
+      ]
+    },
+    {
+      "id": "emperor",
+      "rank": 4,
+      "name": "Emperor",
+      "summary": "Gain 1 gold per Noble district in your city. At some point this turn you must take the crown from its holder and give it to a different player (not yourself), taking 1 gold or 1 random card from that new holder.",
+      "timing": "anytime",
+      "usageLimit": "passiveIncome",
+      "mustTakeCrown": true,
+      "incomeDistrictType": "Noble",
+      "incomeResource": "gold",
+      "minPlayers": 3,
+      "notUsableWithPlayerCounts": [2],
+      "notes": [
+        "If the new crown holder has neither gold nor cards, nothing is taken.",
+        "If killed, the crown-and-take still resolves at end of round, but no resource is taken from the new holder."
+      ]
+    },
+    {
+      "id": "patrician",
+      "rank": 4,
+      "name": "Patrician",
+      "summary": "Gain 1 card per Noble district in your city. At some point this turn you must take the crown.",
+      "timing": "anytime",
+      "usageLimit": "passiveIncome",
+      "mustTakeCrown": true,
+      "incomeDistrictType": "Noble",
+      "incomeResource": "card",
+      "notes": ["If killed, still takes the crown at end of round, as the King does."]
+    },
+    {
+      "id": "bishop",
+      "rank": 5,
+      "name": "Bishop",
+      "summary": "Gain 1 gold per Religious district in your city. This round, the rank-8 character cannot use its ability on your districts.",
+      "timing": "anytime",
+      "usageLimit": "passiveIncome",
+      "incomeDistrictType": "Religious",
+      "incomeResource": "gold",
+      "notes": ["Protection lapses if the Bishop is killed; protection persists even if the Bishop is bewitched (the rank-8 character still cannot target the Bishop's districts, though it can target the Witch's own)."]
+    },
+    {
+      "id": "abbot",
+      "rank": 5,
+      "name": "Abbot",
+      "summary": "Gain gold and/or cards for your Religious districts (any combination of the two resources, declared before taking them). If you are not the richest player at any point this turn, the richest player must give you 1 gold.",
+      "timing": "anytime",
+      "usageLimit": "passiveIncome",
+      "incomeDistrictType": "Religious",
+      "incomeResource": "goldOrCardChoice",
+      "notes": ["If there is a tie for richest, the Abbot chooses who pays; if the Abbot is among those tied, no gold is received."]
+    },
+    {
+      "id": "cardinal",
+      "rank": 5,
+      "name": "Cardinal",
+      "summary": "Gain 1 card per Religious district in your city. If short of gold to build a district, you may take the remainder needed from another player, giving them 1 card per gold taken.",
+      "timing": "anytime",
+      "usageLimit": "passiveIncome",
+      "incomeDistrictType": "Religious",
+      "incomeResource": "card",
+      "notes": ["The targeted player cannot refuse; the Cardinal cannot take more gold than needed to complete the build."]
+    },
+    {
+      "id": "merchant",
+      "rank": 6,
+      "name": "Merchant",
+      "summary": "Gain 1 gold per Trade district in your city, plus 1 extra gold regardless of which resource action you chose.",
+      "timing": "anytime",
+      "usageLimit": "passiveIncome",
+      "incomeDistrictType": "Trade",
+      "incomeResource": "gold",
+      "flatBonus": { "resource": "gold", "amount": 1 }
+    },
+    {
+      "id": "alchemist",
+      "rank": 6,
+      "name": "Alchemist",
+      "summary": "At the end of your turn, you get back all the gold you spent building districts this turn (but not gold spent for other reasons, e.g. Smithy or Tax Collector).",
+      "timing": "endOfTurn",
+      "usageLimit": "passive",
+      "notes": ["Effectively lets districts be built 'for free' as long as you could afford them in the first place."]
+    },
+    {
+      "id": "trader",
+      "rank": 6,
+      "name": "Trader",
+      "summary": "Gain 1 gold per Trade district in your city. Trade districts you build this turn do not count toward your build limit.",
+      "timing": "anytime",
+      "usageLimit": "passiveIncome",
+      "incomeDistrictType": "Trade",
+      "incomeResource": "gold",
+      "notes": ["Can build any number of Trade districts in addition to the normal 1-per-turn limit."]
+    },
+    {
+      "id": "architect",
+      "rank": 7,
+      "name": "Architect",
+      "summary": "Gain 2 extra cards, regardless of which resource action you chose. Your build limit this turn is 3.",
+      "timing": "anytime",
+      "usageLimit": "oncePerTurn",
+      "flatBonus": { "resource": "card", "amount": 2 },
+      "buildLimitOverride": 3
+    },
+    {
+      "id": "navigator",
+      "rank": 7,
+      "name": "Navigator",
+      "summary": "Gain either 4 gold or 4 cards, regardless of which resource action you chose. You cannot build any districts this turn.",
+      "timing": "anytime",
+      "usageLimit": "oncePerTurn",
+      "flatBonus": { "resource": "goldOrCardChoice", "amount": 4 },
+      "buildLimitOverride": 0
+    },
+    {
+      "id": "scholar",
+      "rank": 7,
+      "name": "Scholar",
+      "summary": "Draw 7 cards from the deck, choose 1 to keep, and shuffle the other 6 back into the deck. Your build limit this turn is 2.",
+      "timing": "anytime",
+      "usageLimit": "oncePerTurn",
+      "buildLimitOverride": 2
+    },
+    {
+      "id": "warlord",
+      "rank": 8,
+      "name": "Warlord",
+      "summary": "Gain 1 gold per Military district in your city. You may destroy one district of your choice by paying 1 gold fewer than its build cost.",
+      "timing": "anytime",
+      "usageLimit": "oncePerTurn",
+      "incomeDistrictType": "Military",
+      "incomeResource": "gold",
+      "targeting": { "type": "district", "restrictions": ["cannotTargetCompletedCity"] },
+      "notes": ["May target and destroy one's own districts.", "Destroyed districts go face-down to the bottom of the district deck."]
+    },
+    {
+      "id": "diplomat",
+      "rank": 8,
+      "name": "Diplomat",
+      "summary": "Gain 1 gold per Military district in your city. You may exchange one district in another player's city for one district in your own city, paying the cost difference if theirs is pricier (no refund if yours is pricier).",
+      "timing": "anytime",
+      "usageLimit": "oncePerTurn",
+      "incomeDistrictType": "Military",
+      "incomeResource": "gold",
+      "targeting": { "type": "districtExchange", "restrictions": ["cannotTargetCompletedCity", "cannotCreateDuplicateInEitherCity"] }
+    },
+    {
+      "id": "marshal",
+      "rank": 8,
+      "name": "Marshal",
+      "summary": "Gain 1 gold per Military district in your city. You may seize one district costing 3 or less from another player's city by paying them gold equal to its build cost.",
+      "timing": "anytime",
+      "usageLimit": "oncePerTurn",
+      "incomeDistrictType": "Military",
+      "incomeResource": "gold",
+      "targeting": { "type": "district", "restrictions": ["maxCost3", "cannotTargetCompletedCity", "cannotCreateDuplicateInOwnCity"] }
+    },
+    {
+      "id": "queen",
+      "rank": 9,
+      "name": "Queen",
+      "summary": "If you are seated next to the player who revealed the rank-4 character this round, gain 3 gold (this still triggers at end-of-round reveal if that player was killed by the Assassin).",
+      "timing": "anytime",
+      "usageLimit": "passive",
+      "minPlayers": 5,
+      "notUsableBelowMinPlayers": true
+    },
+    {
+      "id": "artist",
+      "rank": 9,
+      "name": "Artist",
+      "summary": "You may beautify up to 2 of your districts by assigning each 1 gold from your stash; a beautified district's cost (and end-game score) is permanently increased by 1. Each district can be beautified only once.",
+      "timing": "anytime",
+      "usageLimit": "oncePerTurn",
+      "targeting": { "type": "ownDistrict", "restrictions": ["maxTwoPerUse", "onceEver"] }
+    },
+    {
+      "id": "tax_collector",
+      "rank": 9,
+      "name": "Tax Collector",
+      "summary": "While in the game's cast, every player is charged 1 gold per district they build (placed on the Tax Collector's reminder card), whether or not the Tax Collector was chosen this round. You may collect all pooled gold into your stash at any time during your turn.",
+      "timing": "anytime",
+      "usageLimit": "passive",
+      "notes": [
+        "Applies even in rounds where no one chose the Tax Collector; pooled gold carries over between rounds.",
+        "The Tax Collector itself is never taxed.",
+        "If the Magistrate confiscates a district, the Magistrate is taxed, not the original target."
+      ]
+    }
+  ]
+}

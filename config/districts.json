@@ -1,0 +1,295 @@
+{
+  "$schema": "citadels.districts.v1",
+  "basicDistricts": [
+    { "name": "Manor", "type": "Noble", "cost": 3, "count": 5 },
+    { "name": "Castle", "type": "Noble", "cost": 4, "count": 4 },
+    { "name": "Palace", "type": "Noble", "cost": 5, "count": 3 },
+
+    { "name": "Temple", "type": "Religious", "cost": 1, "count": 3 },
+    { "name": "Church", "type": "Religious", "cost": 2, "count": 3 },
+    { "name": "Monastery", "type": "Religious", "cost": 3, "count": 3 },
+    { "name": "Cathedral", "type": "Religious", "cost": 5, "count": 2 },
+
+    { "name": "Tavern", "type": "Trade", "cost": 1, "count": 5 },
+    { "name": "Market", "type": "Trade", "cost": 2, "count": 4 },
+    { "name": "Trading Post", "type": "Trade", "cost": 2, "count": 3 },
+    { "name": "Docks", "type": "Trade", "cost": 3, "count": 3 },
+    { "name": "Harbor", "type": "Trade", "cost": 4, "count": 3 },
+    { "name": "Town Hall", "type": "Trade", "cost": 5, "count": 2 },
+
+    { "name": "Watchtower", "type": "Military", "cost": 1, "count": 3 },
+    { "name": "Prison", "type": "Military", "cost": 2, "count": 3 },
+    { "name": "Barracks", "type": "Military", "cost": 3, "count": 3 },
+    { "name": "Fortress", "type": "Military", "cost": 5, "count": 2 }
+  ],
+  "basicDistrictTotals": { "Noble": 12, "Religious": 11, "Trade": 20, "Military": 11, "sum": 54 },
+  "uniqueDistricts": [
+    {
+      "id": "armory",
+      "name": "Armory",
+      "cost": 3,
+      "costConfidence": "high",
+      "effectKey": "selfDestructToDestroyDistrict",
+      "summary": "On your turn, you may destroy the Armory to destroy one other district of your choice (yours or an opponent's).",
+      "clarification": "A district in a completed city cannot be destroyed this way."
+    },
+    {
+      "id": "basilica",
+      "name": "Basilica",
+      "cost": 4,
+      "costConfidence": "high",
+      "effectKey": "endGameBonusPerOddCostDistrict",
+      "summary": "At the end of the game, score 1 extra point for each district in your city with an odd build cost."
+    },
+    {
+      "id": "capitol",
+      "name": "Capitol",
+      "cost": 5,
+      "costConfidence": "high",
+      "effectKey": "endGameBonusIfThreeSameType",
+      "summary": "At the end of the game, if you have at least 3 districts of the same type, score 3 extra points.",
+      "clarification": "This bonus can only be scored once even if multiple types qualify."
+    },
+    {
+      "id": "dragon_gate",
+      "name": "Dragon Gate",
+      "cost": 6,
+      "costConfidence": "verified-scan",
+      "effectKey": "endGameFlatBonus",
+      "effectParams": { "points": 2 },
+      "summary": "At the end of the game, score 2 extra points."
+    },
+    {
+      "id": "factory",
+      "name": "Factory",
+      "cost": 5,
+      "costConfidence": "medium",
+      "effectKey": "discountOtherUniqueDistricts",
+      "effectParams": { "discount": 1 },
+      "summary": "After building the Factory, your other unique districts cost 1 gold less to build."
+    },
+    {
+      "id": "framework",
+      "name": "Framework",
+      "cost": 3,
+      "costConfidence": "high",
+      "effectKey": "selfDestructToBuildFree",
+      "summary": "You can build any one district by destroying the Framework instead of paying that district's cost.",
+      "clarification": "The Magistrate cannot confiscate a district built this way, but can confiscate the targeted player's next paid-for district."
+    },
+    {
+      "id": "gold_mine",
+      "name": "Gold Mine",
+      "cost": 6,
+      "costConfidence": "high",
+      "effectKey": "bonusGoldWhenGatheringGold",
+      "effectParams": { "bonus": 1 },
+      "summary": "If you choose to gather gold this turn, gain 1 extra gold."
+    },
+    {
+      "id": "great_wall",
+      "name": "Great Wall",
+      "cost": 6,
+      "costConfidence": "high",
+      "effectKey": "rank8SurchargeOnThisCity",
+      "effectParams": { "extraGoldRequired": 1 },
+      "summary": "The rank-8 character must pay 1 additional gold to destroy or exchange any district in your city.",
+      "clarification": "Does not apply to the district the Diplomat is giving away from their own city."
+    },
+    {
+      "id": "haunted_quarter",
+      "name": "Haunted Quarter",
+      "cost": 2,
+      "costConfidence": "verified-scan",
+      "effectKey": "endGameChooseDistrictType",
+      "summary": "At the end of the game, counts as one district type of your choice (including, but not required to be, Unique).",
+      "clarification": "If you choose a type other than Unique, it no longer counts as Unique for other effects that count unique districts."
+    },
+    {
+      "id": "imperial_treasury",
+      "name": "Imperial Treasury",
+      "cost": 5,
+      "costConfidence": "verified-scan",
+      "effectKey": "endGameBonusPerGoldInStash",
+      "summary": "At the end of the game, score 1 extra point for each gold remaining in your stash."
+    },
+    {
+      "id": "ivory_tower",
+      "name": "Ivory Tower",
+      "cost": 5,
+      "costConfidence": "high",
+      "effectKey": "endGameBonusIfOnlyUnique",
+      "effectParams": { "points": 5 },
+      "summary": "If the Ivory Tower is the only unique district in your city at the end of the game, score 5 extra points.",
+      "clarification": "If Haunted Quarter is the only other unique district and its owner chose a non-Unique type for it, Ivory Tower still scores."
+    },
+    {
+      "id": "keep",
+      "name": "Keep",
+      "cost": 3,
+      "costConfidence": "verified-scan",
+      "effectKey": "immuneToRank8",
+      "summary": "The rank-8 character cannot use its ability on the Keep."
+    },
+    {
+      "id": "laboratory",
+      "name": "Laboratory",
+      "cost": 6,
+      "costConfidence": "medium",
+      "effectKey": "discardCardForGold",
+      "effectParams": { "cardsDiscarded": 1, "goldGained": 2 },
+      "summary": "Once per turn, discard 1 card from your hand to gain 2 gold."
+    },
+    {
+      "id": "library",
+      "name": "Library",
+      "cost": 6,
+      "costConfidence": "verified-scan",
+      "effectKey": "keepAllDrawnCards",
+      "summary": "If you choose to draw cards when gathering resources, keep both cards instead of returning one."
+    },
+    {
+      "id": "map_room",
+      "name": "Map Room",
+      "cost": 3,
+      "costConfidence": "verified-scan",
+      "effectKey": "endGameBonusPerCardInHand",
+      "summary": "At the end of the game, score 1 extra point for each card in your hand."
+    },
+    {
+      "id": "monument",
+      "name": "Monument",
+      "cost": 4,
+      "costConfidence": "high",
+      "effectKey": "countsAsTwoDistrictsCappedBuild",
+      "effectParams": { "maxCityBeforeBlocked": 5, "countsAs": 2 },
+      "summary": "Cannot be built if your city already has 5 or more districts. Counts as 2 districts toward reaching the completed-city size."
+    },
+    {
+      "id": "museum",
+      "name": "Museum",
+      "cost": 4,
+      "costConfidence": "high",
+      "effectKey": "stashCardsForEndGamePoints",
+      "summary": "Once per turn, tuck 1 card from your hand face-down under the Museum. At the end of the game, score 1 extra point per card tucked under it.",
+      "clarification": "If the Museum is exchanged/seized, tucked cards travel with it; if destroyed, tucked cards are discarded to the bottom of the deck."
+    },
+    {
+      "id": "necropolis",
+      "name": "Necropolis",
+      "cost": 5,
+      "costConfidence": "high",
+      "effectKey": "selfBuildByDestroyingOwnDistrict",
+      "summary": "You may build the Necropolis by destroying one of your own districts instead of paying its gold cost.",
+      "clarification": "The Magistrate cannot confiscate a Necropolis built this way, but can confiscate the targeted player's next paid-for district."
+    },
+    {
+      "id": "observatory",
+      "name": "Observatory",
+      "cost": 5,
+      "costConfidence": "medium",
+      "effectKey": "drawThreeInsteadOfTwo",
+      "summary": "If you choose to draw cards when gathering resources, draw 3 and choose 1 to keep instead of drawing 2."
+    },
+    {
+      "id": "park",
+      "name": "Park",
+      "cost": 6,
+      "costConfidence": "high",
+      "effectKey": "bonusCardsIfHandEmpty",
+      "effectParams": { "cardsGained": 2 },
+      "summary": "If you have no cards in hand at the end of your turn, gain 2 cards from the deck.",
+      "clarification": "Does not resolve if the owner is the Witch and does not resume their turn this round."
+    },
+    {
+      "id": "poor_house",
+      "name": "Poor House",
+      "cost": 4,
+      "costConfidence": "medium",
+      "effectKey": "bonusGoldIfStashEmpty",
+      "effectParams": { "goldGained": 1 },
+      "summary": "If you have no gold in your stash at the end of your turn, gain 1 gold from the bank.",
+      "clarification": "Applied before the Alchemist's refund if both are in play for the same player and the player has 0 gold."
+    },
+    {
+      "id": "quarry",
+      "name": "Quarry",
+      "cost": 5,
+      "costConfidence": "medium",
+      "effectKey": "allowDuplicateDistricts",
+      "summary": "You may build districts identical in name to districts already in your city.",
+      "clarification": "The Magistrate, Diplomat, and Marshal still cannot acquire a district that would duplicate one already in their own city via this exemption."
+    },
+    {
+      "id": "school_of_magic",
+      "name": "School of Magic",
+      "cost": 6,
+      "costConfidence": "verified-scan",
+      "effectKey": "countsAsChosenTypeForIncome",
+      "summary": "For abilities that gain resources based on district type in your city, the School of Magic counts as the district type of your choice.",
+      "clarification": "For the Abbot specifically, School of Magic grants 1 of either resource (gold or card)."
+    },
+    {
+      "id": "secret_vault",
+      "name": "Secret Vault",
+      "cost": 0,
+      "costConfidence": "high",
+      "effectKey": "cannotBuildEndGameHandBonus",
+      "effectParams": { "points": 3 },
+      "summary": "Cannot be built. Reveal it from your hand at the end of the game to score 3 extra points.",
+      "cannotBeBuilt": true
+    },
+    {
+      "id": "smithy",
+      "name": "Smithy",
+      "cost": 6,
+      "costConfidence": "medium",
+      "effectKey": "payGoldForCards",
+      "effectParams": { "goldCost": 2, "cardsGained": 3 },
+      "summary": "Once per turn, pay 2 gold to draw 3 cards from the deck."
+    },
+    {
+      "id": "stables",
+      "name": "Stables",
+      "cost": 2,
+      "costConfidence": "high",
+      "effectKey": "doesNotCountTowardBuildLimit",
+      "summary": "Building the Stables does not count toward your build limit for the turn."
+    },
+    {
+      "id": "statue",
+      "name": "Statue",
+      "cost": 3,
+      "costConfidence": "verified-scan",
+      "effectKey": "endGameBonusIfHoldingCrown",
+      "effectParams": { "points": 5 },
+      "summary": "If you hold the crown at the end of the game, score 5 extra points."
+    },
+    {
+      "id": "theater",
+      "name": "Theater",
+      "cost": 6,
+      "costConfidence": "medium",
+      "effectKey": "exchangeCharacterAfterSelection",
+      "summary": "At the end of the selection phase, you may blindly exchange your chosen character card with an opponent's chosen character card (without seeing either card before committing)."
+    },
+    {
+      "id": "thieves_den",
+      "name": "Thieves' Den",
+      "cost": 6,
+      "costConfidence": "high",
+      "effectKey": "payWithCards",
+      "effectParams": { "cardToGoldRate": 1 },
+      "summary": "You may pay for the Thieves' Den partially or fully with cards from your hand, at a rate of 1 card per 1 gold."
+    },
+    {
+      "id": "wishing_well",
+      "name": "Wishing Well",
+      "cost": 5,
+      "costConfidence": "high",
+      "effectKey": "endGameBonusPerUniqueDistrict",
+      "summary": "At the end of the game, score 1 extra point for each unique district in your city, including the Wishing Well itself."
+    }
+  ],
+  "uniqueDistrictTotal": 30
+}

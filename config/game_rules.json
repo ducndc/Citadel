@@ -1,0 +1,111 @@
+{
+  "$schema": "citadels.game_rules.v1",
+  "playerCountRange": { "min": 2, "max": 8 },
+  "startingGold": 2,
+  "startingHandSize": 4,
+  "resourceActions": {
+    "goldOption": { "amount": 2 },
+    "cardOption": { "drawCount": 2, "keepCount": 1 }
+  },
+  "buildLimitPerTurn": 1,
+  "cityCompletionSize": {
+    "players4to8": 7,
+    "players2to3": 8,
+    "note": "2-3 player games use 8 because each player has only one city despite playing two characters."
+  },
+  "scoring": {
+    "diversityBonus": 3,
+    "diversityRequiredTypes": ["Noble", "Religious", "Trade", "Military"],
+    "completionBonusFirst": 4,
+    "completionBonusOther": 2,
+    "tieBreakRule": "highestCharacterRankRevealedInFinalRound"
+  },
+  "selectionPhase": {
+    "eightCharacterTable": {
+      "4": { "faceUp": 2, "faceDown": 1 },
+      "5": { "faceUp": 1, "faceDown": 1 },
+      "6": { "faceUp": 0, "faceDown": 1 },
+      "7": { "faceUp": 0, "faceDown": 1, "specialRule": "sevenPlayer" }
+    },
+    "nineCharacterTable": {
+      "4": { "faceUp": 3, "faceDown": 1 },
+      "5": { "faceUp": 2, "faceDown": 1 },
+      "6": { "faceUp": 1, "faceDown": 1 },
+      "7": { "faceUp": 0, "faceDown": 1 },
+      "8": { "faceUp": 0, "faceDown": 1, "specialRule": "sevenPlayer" }
+    },
+    "rank4NeverFaceUpDiscard": true,
+    "sevenPlayerSpecialRule": "The last player to receive the pass also receives the card that was discarded face-down at the start of selection; they pick one of the two and discard the other face-down. Applies to the 8th player when using the 9-character table with 8 players.",
+    "passDirection": "left"
+  },
+  "rank9Rule": {
+    "mandatoryPlayerCounts": [3, 8],
+    "optionalPlayerCounts": [4, 5, 6, 7],
+    "notUsablePlayerCounts": []
+  },
+  "characterPlayerCountRestrictions": {
+    "queen": { "minPlayers": 5 },
+    "emperor": { "notUsableWithPlayerCounts": [2] }
+  },
+  "twoPlayerVariant": {
+    "charactersPerPlayer": 2,
+    "rankRange": [1, 8],
+    "excludedCharacters": ["emperor"],
+    "citiesPerPlayer": 1,
+    "goldStashesPerPlayer": 1,
+    "selection": "Shuffle, discard 1 facedown. Crowned player picks 1 of 7, passes 6 to opponent. Then alternate: each player picks 1 of 2 presented, discards the other facedown, passes remainder, until characters are exhausted.",
+    "cityCompletionSize": 8
+  },
+  "threePlayerVariant": {
+    "charactersPerPlayer": 2,
+    "rankRange": [1, 9],
+    "rank9Mandatory": true,
+    "citiesPerPlayer": 1,
+    "goldStashesPerPlayer": 1,
+    "selection": "Shuffle, discard 1 facedown. P1 picks 1 of 8, passes 7 left. P2 picks 1 of 7, passes 6 left. P3 randomly discards 1 of 5 facedown, passes 4 to crowned player. Each player then picks a second character in turn; final unchosen card discarded facedown.",
+    "cityCompletionSize": 8
+  },
+  "customization": {
+    "defaultCharacterCast": ["assassin", "thief", "magician", "king", "bishop", "merchant", "architect", "warlord"],
+    "defaultUniqueDistrictCount": 14,
+    "defaultUniqueDistrictCast": [
+      "dragon_gate", "factory", "haunted_quarter", "imperial_treasury", "keep",
+      "laboratory", "library", "map_room", "quarry", "school_of_magic",
+      "smithy", "statue", "thieves_den", "wishing_well"
+    ]
+  },
+  "presetScenarios": [
+    {
+      "name": "Devious Dignitaries",
+      "description": "Bluff, outguess, and outmaneuver opponents' sinister machinations.",
+      "characters": ["magistrate", "blackmailer", "wizard", "king", "abbot", "alchemist", "navigator", "marshal", "queen"],
+      "rank9Note": "Queen is unusable below 5 players in this scenario; substitute Artist or Tax Collector for 3-4 player games.",
+      "uniqueDistricts": [
+        "dragon_gate", "framework", "gold_mine", "haunted_quarter", "laboratory",
+        "necropolis", "park", "poor_house", "secret_vault", "smithy",
+        "stables", "theater", "thieves_den", "wishing_well"
+      ]
+    },
+    {
+      "name": "Illustrious Emissaries",
+      "description": "Defend your holdings and gather resources from unconventional sources.",
+      "characters": ["witch", "spy", "seer", "emperor", "bishop", "merchant", "scholar", "diplomat", "artist"],
+      "rank4Note": "Emperor is unusable in 2-player games; substitute King or Patrician.",
+      "uniqueDistricts": [
+        "capitol", "factory", "framework", "great_wall", "haunted_quarter",
+        "ivory_tower", "keep", "library", "observatory", "park",
+        "poor_house", "quarry", "school_of_magic", "smithy"
+      ]
+    },
+    {
+      "name": "Vicious Nobles",
+      "description": "A no-holds-barred fight of brutal aggression.",
+      "characters": ["assassin", "thief", "magician", "patrician", "cardinal", "trader", "architect", "warlord", "tax_collector"],
+      "uniqueDistricts": [
+        "armory", "basilica", "dragon_gate", "gold_mine", "imperial_treasury",
+        "ivory_tower", "map_room", "monument", "museum", "school_of_magic",
+        "stables", "statue", "thieves_den", "wishing_well"
+      ]
+    }
+  ]
+}
