@@ -40,6 +40,10 @@ std::string readLine(const std::string& prompt) {
 }
 
 void HotseatSession::ensureActive(int playerId, const std::string& playerName) {
+    if (solo_) {
+        clearScreen();
+        return;
+    }
     if (!first_ && playerId == activePlayerId_) {
         return;
     }

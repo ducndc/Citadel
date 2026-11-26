@@ -54,7 +54,8 @@ target_compile_definitions(citadels_engine PUBLIC
 # building unconditionally.
 if(EXISTS "${CMAKE_SOURCE_DIR}/src/main.cpp")
   file(GLOB CITADELS_CLI_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/cli/*.cpp")
-  add_executable(citadels src/main.cpp ${CITADELS_CLI_SOURCES})
+  file(GLOB CITADELS_NET_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/net/*.cpp")
+  add_executable(citadels src/main.cpp ${CITADELS_CLI_SOURCES} ${CITADELS_NET_SOURCES})
   target_link_libraries(citadels PRIVATE citadels_engine)
 endif()
 
