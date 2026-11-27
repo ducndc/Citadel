@@ -24,6 +24,7 @@ public:
     std::string chooseCharacter(const core::GameView& view, const std::vector<std::string>& offered) override;
     core::Action chooseAction(const core::GameView& view) override;
     core::Decision decide(const core::GameView& view, const core::DecisionRequest& request) override;
+    void notify(const core::GameView& view, core::NoticeKind kind, int amount) override;
 
 private:
     int playerId_;

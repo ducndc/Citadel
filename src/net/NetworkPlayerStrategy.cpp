@@ -48,4 +48,13 @@ core::Decision NetworkPlayerStrategy::decide(const core::GameView& view, const c
     return decisionFromJson(reply.at("decision"));
 }
 
+void NetworkPlayerStrategy::notify(const core::GameView& view, core::NoticeKind kind, int amount) {
+    json msg;
+    msg["type"] = "notify";
+    msg["view"] = toJson(view);
+    msg["kind"] = kind == core::NoticeKind::Killed ? "killed" : "robbed";
+    msg["amount"] = amount;
+    sendAndAwaitReply(msg); // reply content is just an acknowledgement, ignored
+}
+
 } // namespace citadels::net

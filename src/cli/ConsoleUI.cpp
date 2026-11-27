@@ -162,4 +162,19 @@ Decision ConsoleStrategy::decide(const GameView& view, const DecisionRequest& re
     return Decision::choose(request.options[static_cast<std::size_t>(choice - 1)].id);
 }
 
+void ConsoleStrategy::notify(const GameView& view, core::NoticeKind kind, int amount) {
+    session_.ensureActive(playerId_, playerName_);
+    const auto& t = translator_;
+    printPlayerStatusTable(view);
+    std::cout << "\n";
+    if (kind == core::NoticeKind::Killed) {
+        std::cout << t.tr("You were assassinated this round. Your turn is skipped entirely.") << "\n";
+    } else {
+        std::cout << t.tr("The Thief struck! They took all ") << amount << t.tr(" of your gold the moment you were revealed.")
+                   << "\n";
+    }
+    std::cout << "\n" << t.tr("Press Enter to continue...");
+    std::cin.get();
+}
+
 } // namespace citadels::cli

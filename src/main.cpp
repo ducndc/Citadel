@@ -368,6 +368,13 @@ int runClient(const std::string& host, int port) {
             auto decision = localUi.decide(view, request);
             nlohmann::json reply{{"type", "decideReply"}, {"decision", net::toJson(decision)}};
             conn->sendLine(reply.dump());
+        } else if (type == "notify") {
+            auto view = net::gameViewFromJson(msg.at("view"));
+            core::NoticeKind kind =
+                msg.value("kind", "") == "killed" ? core::NoticeKind::Killed : core::NoticeKind::Robbed;
+            localUi.notify(view, kind, msg.value("amount", 0));
+            nlohmann::json reply{{"type", "notifyAck"}};
+            conn->sendLine(reply.dump());
         } else if (type == "roundComplete") {
             cli::clearScreen();
             std::cout << "========================================\n";

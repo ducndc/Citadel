@@ -1,5 +1,6 @@
 #include "cli/InputHandler.hpp"
 
+#include <cstdlib>
 #include <iostream>
 #include <limits>
 
@@ -14,15 +15,26 @@ void clearScreen() {
 
 namespace {
 
-bool readOneInt(const std::string& prompt, int& value) {
+enum class ReadResult { Ok, BadInput, Eof };
+
+ReadResult readOneInt(const std::string& prompt, int& value) {
     std::cout << prompt;
     if (std::cin >> value) {
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        return true;
+        return ReadResult::Ok;
+    }
+    // EOF (stdin closed, or none attached - e.g. a LAN server launched with no
+    // terminal) must not become the same "try again" path as a bad keystroke:
+    // without this check, every subsequent read keeps failing the exact same
+    // way forever, which otherwise spins into an unbounded retry loop that
+    // never blocks and never yields - it will peg a CPU core and flood output
+    // until something else kills the process.
+    if (std::cin.eof()) {
+        return ReadResult::Eof;
     }
     std::cin.clear();
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    return false;
+    return ReadResult::BadInput;
 }
 
 } // namespace
@@ -30,7 +42,12 @@ bool readOneInt(const std::string& prompt, int& value) {
 int readMenuChoice(const std::string& prompt, int minValue, int maxValue) {
     while (true) {
         int value;
-        if (readOneInt(prompt, value) && value >= minValue && value <= maxValue) {
+        ReadResult result = readOneInt(prompt, value);
+        if (result == ReadResult::Eof) {
+            std::cerr << "\nInput ended unexpectedly while waiting for a response. Exiting.\n";
+            std::exit(1);
+        }
+        if (result == ReadResult::Ok && value >= minValue && value <= maxValue) {
             return value;
         }
         std::cout << "Please enter a number between " << minValue << " and " << maxValue << ".\n";
@@ -40,7 +57,12 @@ int readMenuChoice(const std::string& prompt, int minValue, int maxValue) {
 int readMenuChoice(const std::string& prompt, int minValue, int maxValue, const i18n::Translator& translator) {
     while (true) {
         int value;
-        if (readOneInt(prompt, value) && value >= minValue && value <= maxValue) {
+        ReadResult result = readOneInt(prompt, value);
+        if (result == ReadResult::Eof) {
+            std::cerr << "\nInput ended unexpectedly while waiting for a response. Exiting.\n";
+            std::exit(1);
+        }
+        if (result == ReadResult::Ok && value >= minValue && value <= maxValue) {
             return value;
         }
         std::cout << translator.tr("Please enter a number between ") << minValue << translator.tr(" and ")

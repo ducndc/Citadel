@@ -45,6 +45,13 @@
     "Build a district?": { "vi": "Xây một công trình?" },
     "Destroy which district?": { "vi": "Phá hủy công trình nào?" },
 
+    "You were assassinated this round. Your turn is skipped entirely.": {
+      "vi": "Bạn đã bị ám sát trong vòng này. Lượt của bạn bị bỏ qua hoàn toàn."
+    },
+    "The Thief struck! They took all ": { "vi": "Tên Trộm đã ra tay! Chúng đã lấy hết " },
+    " of your gold the moment you were revealed.": { "vi": " vàng của bạn ngay khi bạn lộ diện." },
+    "Press Enter to continue...": { "vi": "Nhấn Enter để tiếp tục..." },
+
     "Noble": { "vi": "Quý Tộc" },
     "Religious": { "vi": "Tôn Giáo" },
     "Trade": { "vi": "Thương Mại" },

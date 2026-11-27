@@ -20,6 +20,11 @@ public:
     std::string chooseCharacter(const core::GameView& view, const std::vector<std::string>& offered) override;
     core::Action chooseAction(const core::GameView& view) override;
     core::Decision decide(const core::GameView& view, const core::DecisionRequest& request) override;
+    // Blocks for a short acknowledgement reply, same as every other call here -
+    // this keeps a LAN game's pacing consistent with the hotseat CLI (which
+    // waits on Enter before moving on), rather than racing ahead the instant the
+    // notice is sent.
+    void notify(const core::GameView& view, core::NoticeKind kind, int amount) override;
 
 private:
     TcpConnection& connection_;

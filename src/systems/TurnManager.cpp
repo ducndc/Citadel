@@ -121,6 +121,8 @@ void TurnManager::runSlot(GameState& state, std::vector<IPlayerStrategy*>& provi
         state.eventBus.publish(core::PlayerKilledEvent{playerIndex, slot.characterId});
         slot.hasCompletedTurn = true;
         state.eventBus.publish(core::TurnEndedEvent{playerIndex, slot.characterId});
+        providers[static_cast<std::size_t>(playerIndex)]->notify(core::GameView::build(state, playerIndex),
+                                                                    core::NoticeKind::Killed);
         return;
     }
 
@@ -129,9 +131,12 @@ void TurnManager::runSlot(GameState& state, std::vector<IPlayerStrategy*>& provi
     if (state.pendingRobbery && state.pendingRobbery->targetCharacterId == slot.characterId) {
         auto& thief = state.player(state.pendingRobbery->thiefPlayerIndex);
         auto& victim = state.player(playerIndex);
-        thief.gold += victim.gold;
+        const int stolen = victim.gold;
+        thief.gold += stolen;
         victim.gold = 0;
         state.pendingRobbery.reset();
+        providers[static_cast<std::size_t>(playerIndex)]->notify(core::GameView::build(state, playerIndex),
+                                                                    core::NoticeKind::Robbed, stolen);
     }
 
     state.eventBus.publish(core::TurnStartedEvent{playerIndex, slot.characterId});
