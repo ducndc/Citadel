@@ -259,6 +259,16 @@
   .dcard.ghost { border-style: dashed; background: transparent; }
   .mini-dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 4px; }
 
+  /* ---- Card art (shared symbol sprite, see the <svg> block right after <body>) ---- */
+  .card-icon {
+    width: 26px; height: 26px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.5;
+    stroke-linecap: round; stroke-linejoin: round;
+    color: var(--district-color, var(--ink-dim));
+  }
+  .card-icon.char-icon { width: 32px; height: 32px; color: var(--gold-bright); margin: 0 auto; display: block; }
+  .card-icon.char-icon.small { width: 24px; height: 24px; margin: 0; }
+
   /* ---- Character cards (draft) ---- */
   .char-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .ccard {
@@ -270,6 +280,7 @@
   .ccard .rank { font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-dim); }
   .ccard .cname { font-family: var(--font-display); font-size: 0.95rem; margin: 6px 0 8px; color: var(--gold-bright); }
   .ccard .csummary { font-size: 0.72rem; color: var(--ink-dim); line-height: 1.3; }
+  .turn-banner-head { display: flex; align-items: center; gap: 10px; }
 
   .turn-banner {
     border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
@@ -358,6 +369,303 @@
 </style>
 </head>
 <body>
+<!-- Card art: one line-icon per character and district, referenced via
+     <use href="#icon-..."> from districtCard()/renderDraft() in the script
+     below (see cardIcon()). Drawn as simple stroke icons so they tint via
+     CSS (district color, gold for characters) and need no image hosting -
+     works the same offline/on a LAN as it does on claude.ai. -->
+<svg style="position:absolute; width:0; height:0; overflow:hidden" aria-hidden="true">
+  <symbol id="icon-assassin" viewBox="0 0 24 24">
+    <path d="M12 3 L15 13 L12 15 L9 13 Z"/>
+    <path d="M7 13 H17"/>
+    <path d="M12 15 V20"/>
+    <circle cx="12" cy="21" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-thief" viewBox="0 0 24 24">
+    <path d="M4 10 Q12 4 20 10 Q16 15 12 12 Q8 15 4 10 Z"/>
+    <circle cx="8.5" cy="10" r="1" fill="currentColor" stroke="none"/>
+    <circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-magician" viewBox="0 0 24 24">
+    <path d="M12 3 L13.2 9.5 L20 11 L13.2 12.5 L12 19 L10.8 12.5 L4 11 L10.8 9.5 Z"/>
+  </symbol>
+  <symbol id="icon-king" viewBox="0 0 24 24">
+    <path d="M4 17 L5 9 L9 13 L12 7 L15 13 L19 9 L20 17 Z"/>
+    <path d="M4 17 H20"/>
+    <circle cx="5" cy="9" r="1" fill="currentColor" stroke="none"/>
+    <circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/>
+    <circle cx="19" cy="9" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-bishop" viewBox="0 0 24 24">
+    <path d="M7 17 Q7 10 9 7 Q12 3 12 7 Q12 3 15 7 Q17 10 17 17 Z"/>
+    <path d="M7 17 H17"/>
+    <path d="M12 10 V13 M10.5 11.5 H13.5"/>
+  </symbol>
+  <symbol id="icon-merchant" viewBox="0 0 24 24">
+    <ellipse cx="12" cy="17" rx="7" ry="2.2"/>
+    <ellipse cx="12" cy="13.5" rx="7" ry="2.2"/>
+    <ellipse cx="12" cy="10" rx="7" ry="2.2"/>
+  </symbol>
+  <symbol id="icon-architect" viewBox="0 0 24 24">
+    <circle cx="12" cy="5" r="1.4"/>
+    <path d="M12 6.4 L6 20 M12 6.4 L18 20"/>
+    <path d="M8.4 15 H15.6"/>
+  </symbol>
+  <symbol id="icon-warlord" viewBox="0 0 24 24">
+    <path d="M12 3 L13.4 7 L12 9 L10.6 7 Z"/>
+    <path d="M12 9 V16"/>
+    <path d="M8 16 H16"/>
+    <path d="M12 16 V20"/>
+    <circle cx="12" cy="20.5" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="icon-manor" viewBox="0 0 24 24">
+    <path d="M5 20 V11 L12 5 L19 11 V20 Z"/>
+    <path d="M10 20 V14 H14 V20"/>
+  </symbol>
+  <symbol id="icon-castle" viewBox="0 0 24 24">
+    <rect x="6" y="10" width="12" height="10"/>
+    <path d="M6 10 V8 H8 V9.5 H10 V8 H12 V9.5 H14 V8 H16 V9.5 H18 V10"/>
+    <rect x="10.5" y="15" width="3" height="5"/>
+  </symbol>
+  <symbol id="icon-palace" viewBox="0 0 24 24">
+    <rect x="5" y="12" width="14" height="8"/>
+    <path d="M10 12 V6 L12 3 L14 6 V12"/>
+    <circle cx="7" cy="10" r="1.5"/>
+    <circle cx="17" cy="10" r="1.5"/>
+    <rect x="10.5" y="15" width="3" height="5"/>
+  </symbol>
+  <symbol id="icon-temple" viewBox="0 0 24 24">
+    <path d="M4 9 L12 4 L20 9"/>
+    <path d="M4 9 H20"/>
+    <path d="M6 9 V18 M9.5 9 V18 M14.5 9 V18 M18 9 V18"/>
+    <path d="M4 18 H20"/>
+  </symbol>
+  <symbol id="icon-church" viewBox="0 0 24 24">
+    <path d="M4 20 V12 H10 V20 Z"/>
+    <path d="M10 20 V7 H14 V20 Z"/>
+    <path d="M12 7 V4 M10.5 5 H13.5"/>
+  </symbol>
+  <symbol id="icon-monastery" viewBox="0 0 24 24">
+    <path d="M12 4 V6"/>
+    <path d="M7 16 Q7 8 12 8 Q17 8 17 16 Z"/>
+    <path d="M6 16 H18"/>
+    <circle cx="12" cy="18" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-cathedral" viewBox="0 0 24 24">
+    <path d="M6 20 V9 Q6 4 12 4 Q18 4 18 9 V20 Z"/>
+    <circle cx="12" cy="10" r="2.2"/>
+    <path d="M6 20 H18"/>
+  </symbol>
+  <symbol id="icon-tavern" viewBox="0 0 24 24">
+    <path d="M7 7 H15 V18 Q15 20 12 20 Q9 20 9 18 V7 Z"/>
+    <path d="M15 9 H18 V14 H15"/>
+    <path d="M7 7 H15"/>
+  </symbol>
+  <symbol id="icon-market" viewBox="0 0 24 24">
+    <path d="M4 9 L12 5 L20 9"/>
+    <path d="M4 9 Q6 12 8 9 Q10 12 12 9 Q14 12 16 9 Q18 12 20 9"/>
+    <path d="M6 12 V17 M18 12 V17"/>
+    <path d="M6 17 H18"/>
+  </symbol>
+  <symbol id="icon-trading_post" viewBox="0 0 24 24">
+    <circle cx="12" cy="13" r="7"/>
+    <path d="M12 6 V20 M5 13 H19 M7.3 8.3 L16.7 17.7 M16.7 8.3 L7.3 17.7"/>
+  </symbol>
+  <symbol id="icon-docks" viewBox="0 0 24 24">
+    <circle cx="12" cy="6" r="1.5"/>
+    <path d="M12 7.5 V17"/>
+    <path d="M8 11 H16"/>
+    <path d="M6 17 Q6 21 12 21 Q18 21 18 17"/>
+  </symbol>
+  <symbol id="icon-harbor" viewBox="0 0 24 24">
+    <path d="M4 16 L20 16 L17 20 H7 Z"/>
+    <path d="M12 16 V5"/>
+    <path d="M12 6 L18 10 L12 13 Z"/>
+  </symbol>
+  <symbol id="icon-town_hall" viewBox="0 0 24 24">
+    <rect x="5" y="11" width="14" height="9"/>
+    <path d="M11 11 V6 H13 V11"/>
+    <path d="M13 6 L17 7.5"/>
+    <circle cx="12" cy="15.5" r="2"/>
+  </symbol>
+  <symbol id="icon-watchtower" viewBox="0 0 24 24">
+    <rect x="9" y="9" width="6" height="11"/>
+    <path d="M9 9 V7 H10.5 V8.5 H12 V7 H13.5 V8.5 H15 V9"/>
+    <rect x="10.5" y="14" width="3" height="4"/>
+  </symbol>
+  <symbol id="icon-prison" viewBox="0 0 24 24">
+    <rect x="5" y="6" width="14" height="14"/>
+    <path d="M8 6 V20 M12 6 V20 M16 6 V20"/>
+  </symbol>
+  <symbol id="icon-barracks" viewBox="0 0 24 24">
+    <path d="M4 20 L12 6 L20 20 Z"/>
+    <path d="M8 20 L12 13 L16 20"/>
+  </symbol>
+  <symbol id="icon-fortress" viewBox="0 0 24 24">
+    <rect x="4" y="12" width="16" height="8"/>
+    <path d="M4 12 V9 H6.5 V10.5 H9 V9 H11.5 V10.5 H14 V9 H16.5 V10.5 H19 V12"/>
+    <rect x="4" y="8" width="3" height="4"/>
+    <rect x="17" y="8" width="3" height="4"/>
+  </symbol>
+
+  <symbol id="icon-dragon_gate" viewBox="0 0 24 24">
+    <path d="M5 20 V12 Q5 6 12 6 Q19 6 19 12 V20"/>
+    <path d="M5 12 Q2 10 3 7"/>
+    <path d="M19 12 Q22 10 21 7"/>
+    <circle cx="12" cy="10" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-imperial_treasury" viewBox="0 0 24 24">
+    <path d="M4 20 V12 Q4 10 6 10 H18 Q20 10 20 12 V20 Z"/>
+    <path d="M4 13 H20"/>
+    <circle cx="12" cy="13" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-wishing_well" viewBox="0 0 24 24">
+    <path d="M9 9 L12 6 L15 9"/>
+    <path d="M6 9 H18 M6 9 V13 M18 9 V13"/>
+    <ellipse cx="12" cy="13" rx="6" ry="3"/>
+    <path d="M6 13 V17 Q6 19 12 19 Q18 19 18 17 V13"/>
+  </symbol>
+  <symbol id="icon-factory" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 4 V6 M12 18 V20 M4 12 H6 M18 12 H20 M6.3 6.3 L7.7 7.7 M16.3 16.3 L17.7 17.7 M6.3 17.7 L7.7 16.3 M16.3 7.7 L17.7 6.3"/>
+  </symbol>
+  <symbol id="icon-haunted_quarter" viewBox="0 0 24 24">
+    <path d="M6 20 V11 Q6 5 12 5 Q18 5 18 11 V20 Q16 18 14 20 Q12 18 10 20 Q8 18 6 20 Z"/>
+    <circle cx="9.5" cy="11" r="1" fill="currentColor" stroke="none"/>
+    <circle cx="14.5" cy="11" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-keep" viewBox="0 0 24 24">
+    <rect x="8" y="9" width="8" height="11"/>
+    <path d="M8 9 V7 H10 V8.5 H12 V7 H14 V8.5 H16 V9"/>
+    <path d="M12 7 V4"/>
+    <path d="M12 4 L16 5.5"/>
+  </symbol>
+  <symbol id="icon-laboratory" viewBox="0 0 24 24">
+    <path d="M10 4 H14 V9 L17 18 Q17 20 15 20 H9 Q7 20 7 18 L10 9 Z"/>
+    <path d="M9 13 H15"/>
+    <circle cx="12" cy="16" r="0.8" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-library" viewBox="0 0 24 24">
+    <path d="M5 19 V6 Q5 5 6 5 H9 Q10 5 10 6 V19"/>
+    <path d="M11 19 V5 H15 V19"/>
+    <path d="M16 19 V7 Q16 6 17 6 H18 Q19 6 19 7 V19"/>
+    <path d="M4 20 H20"/>
+  </symbol>
+  <symbol id="icon-map_room" viewBox="0 0 24 24">
+    <circle cx="5" cy="12" r="2.5"/>
+    <circle cx="19" cy="12" r="2.5"/>
+    <rect x="5" y="9.5" width="14" height="5"/>
+    <path d="M9 9.5 L11 14.5 M15 9.5 L13 14.5"/>
+  </symbol>
+  <symbol id="icon-quarry" viewBox="0 0 24 24">
+    <path d="M5 20 L5 14 L9 10 L19 10 L19 20 Z"/>
+    <path d="M6 14 L10 17 M10 14 L14 18 M14 14 L18 17"/>
+  </symbol>
+  <symbol id="icon-school_of_magic" viewBox="0 0 24 24">
+    <path d="M6 19 H18"/>
+    <path d="M9 19 L12 5 L15 19 Z"/>
+    <path d="M11.5 10 L12 8.5 L12.5 10 L14 10.5 L12.5 11 L12 12.5 L11.5 11 L10 10.5 Z"/>
+  </symbol>
+  <symbol id="icon-smithy" viewBox="0 0 24 24">
+    <path d="M5 15 H19 L16 11 H8 Z"/>
+    <rect x="10" y="15" width="4" height="3"/>
+    <rect x="7" y="18" width="10" height="2"/>
+  </symbol>
+  <symbol id="icon-statue" viewBox="0 0 24 24">
+    <rect x="7" y="17" width="10" height="3"/>
+    <rect x="9" y="14" width="6" height="3"/>
+    <circle cx="12" cy="9" r="2.5"/>
+    <path d="M8.5 14 Q8.5 10 12 10 Q15.5 10 15.5 14"/>
+  </symbol>
+  <symbol id="icon-thieves_den" viewBox="0 0 24 24">
+    <path d="M7 20 V15 Q7 8 12 8 Q17 8 17 15 V20"/>
+    <path d="M9 13 Q12 11 15 13"/>
+    <circle cx="10.3" cy="14.5" r="0.6" fill="currentColor" stroke="none"/>
+    <circle cx="13.7" cy="14.5" r="0.6" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="icon-basilica" viewBox="0 0 24 24">
+    <rect x="5" y="14" width="14" height="6"/>
+    <circle cx="12" cy="10" r="3.2"/>
+    <path d="M12 6.8 V4"/>
+    <rect x="6.5" y="11" width="2.2" height="3"/>
+    <rect x="15.3" y="11" width="2.2" height="3"/>
+  </symbol>
+  <symbol id="icon-capitol" viewBox="0 0 24 24">
+    <rect x="5" y="14" width="14" height="6"/>
+    <path d="M5 10 L12 4 L19 10"/>
+    <path d="M6 14 V10 M8.5 14 V10 M11 14 V10 M13 14 V10 M15.5 14 V10 M18 14 V10"/>
+  </symbol>
+  <symbol id="icon-ivory_tower" viewBox="0 0 24 24">
+    <path d="M10 20 V8 L12 4 L14 8 V20 Z"/>
+    <circle cx="12" cy="13" r="1"/>
+  </symbol>
+  <symbol id="icon-monument" viewBox="0 0 24 24">
+    <path d="M9 20 L10 6 L12 3 L14 6 L15 20 Z"/>
+    <path d="M9 20 H15"/>
+  </symbol>
+  <symbol id="icon-secret_vault" viewBox="0 0 24 24">
+    <rect x="6" y="11" width="12" height="9" rx="1"/>
+    <path d="M9 11 V8 Q9 5 12 5 Q15 5 15 8 V11"/>
+    <circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-gold_mine" viewBox="0 0 24 24">
+    <path d="M3 20 L9 8 L12 13 L15 6 L21 20 Z"/>
+    <circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-observatory" viewBox="0 0 24 24">
+    <path d="M5 20 Q5 14 12 14 Q19 14 19 20 Z"/>
+    <path d="M10 13 L18 6"/>
+    <path d="M16 5.5 L19.5 7"/>
+  </symbol>
+  <symbol id="icon-museum" viewBox="0 0 24 24">
+    <rect x="5" y="6" width="14" height="12"/>
+    <rect x="8" y="9" width="8" height="6"/>
+    <circle cx="10.5" cy="11.5" r="0.8"/>
+    <path d="M8 15 L11 12 L13 14 L16 10 L16 15 Z"/>
+  </symbol>
+  <symbol id="icon-park" viewBox="0 0 24 24">
+    <circle cx="12" cy="9" r="5"/>
+    <path d="M12 14 V20"/>
+  </symbol>
+  <symbol id="icon-poor_house" viewBox="0 0 24 24">
+    <path d="M4 20 V13 L11 8 L18 13 V20 Z"/>
+    <path d="M9 20 V15 H12 V20"/>
+  </symbol>
+  <symbol id="icon-framework" viewBox="0 0 24 24">
+    <rect x="5" y="5" width="14" height="14"/>
+    <path d="M5 10 H19 M5 15 H19 M10 5 V19 M15 5 V19"/>
+  </symbol>
+  <symbol id="icon-great_wall" viewBox="0 0 24 24">
+    <path d="M3 16 V13 H5 V14.5 H7 V13 H9 V14.5 H11 V13 H13 V14.5 H15 V13 H17 V14.5 H19 V13 H21 V16"/>
+    <path d="M3 16 V20 H21 V16 Z"/>
+  </symbol>
+  <symbol id="icon-stables" viewBox="0 0 24 24">
+    <path d="M7 20 V12 Q7 5 12 5 Q17 5 17 12 V20"/>
+    <circle cx="8" cy="10" r="0.7" fill="currentColor" stroke="none"/>
+    <circle cx="16" cy="10" r="0.7" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-necropolis" viewBox="0 0 24 24">
+    <path d="M6 20 V13 Q6 11 8 11 Q10 11 10 13 V20"/>
+    <path d="M14 20 V10 Q14 8 16 8 Q18 8 18 10 V20"/>
+    <path d="M4 20 H20"/>
+  </symbol>
+  <symbol id="icon-armory" viewBox="0 0 24 24">
+    <path d="M5 5 L19 19"/>
+    <path d="M19 5 L5 19"/>
+  </symbol>
+  <symbol id="icon-theater" viewBox="0 0 24 24">
+    <circle cx="7" cy="12" r="4.3"/>
+    <circle cx="17" cy="12" r="4.3"/>
+    <path d="M5 13.5 Q7 16 9 13.5"/>
+    <path d="M15 14.5 Q17 12 19 14.5"/>
+    <circle cx="5.7" cy="10.5" r="0.5" fill="currentColor" stroke="none"/>
+    <circle cx="8.3" cy="10.5" r="0.5" fill="currentColor" stroke="none"/>
+    <circle cx="15.7" cy="10.5" r="0.5" fill="currentColor" stroke="none"/>
+    <circle cx="18.3" cy="10.5" r="0.5" fill="currentColor" stroke="none"/>
+  </symbol>
+</svg>
 <div id="app">
   <div class="overlay-note"><span class="crest-big">&#127984;</span>Raising the gates&hellip;</div>
 </div>
@@ -473,8 +781,9 @@
     " needs one each of Noble/Religious/Trade/Military. Completion is +": { vi: " cần mỗi loại Quý Tộc/Tôn Giáo/Thương Mại/Quân Sự. Hoàn thành là +" },
     " to whoever finished first, +": { vi: " cho người hoàn thành đầu tiên, +" },
     " to anyone else who also reached ": { vi: " cho những người khác cũng đạt " },
-    " districts. Dragon Gate, Imperial Treasury and Wishing Well score their printed bonus; other unique districts are scored at face value only — their special powers aren't wired up yet.": {
-      vi: " công trình. Cổng Rồng, Ngân Khố Hoàng Gia và Giếng Ước tính điểm thưởng đã ghi; các công trình đặc biệt khác chỉ tính theo giá trị gốc — năng lực đặc biệt của chúng chưa được triển khai."
+    " districts.": { vi: " công trình." },
+    "11 of the 30 unique districts score an end-game bonus (printed on the card): Dragon Gate, Basilica, Capitol, Imperial Treasury, Ivory Tower, Monument, Statue, Map Room, Secret Vault, Haunted Quarter, and Wishing Well. The other 19 are scored at face value only — their special in-game powers aren't wired up yet.": {
+      vi: "11 trong số 30 công trình đặc biệt có điểm thưởng cuối game (được ghi trên thẻ): Cổng Rồng, Vương Cung Thánh Đường, Điện Capitol, Ngân Khố Hoàng Gia, Tháp Ngà, Đài Tưởng Niệm, Tượng Đài, Phòng Bản Đồ, Kho Bí Mật, Khu Phố Ma Ám, và Giếng Ước. 19 công trình còn lại chỉ tính theo giá trị gốc — năng lực đặc biệt trong lúc chơi của chúng chưa được triển khai."
     },
     "Play again": { vi: "Chơi lại" },
     "Swap hands with:": { vi: "Đổi bài với:" },
@@ -521,12 +830,41 @@
     "The round after any player completes a city of ": { vi: "Vòng chơi sau khi có người hoàn thiện thành phố với " },
     " districts is the last one — everyone finishes that round, then scoring begins.": { vi: " công trình sẽ là vòng cuối cùng — mọi người hoàn tất vòng đó, rồi tính điểm." },
     "Your score starts as the sum of every district's cost in your city.": { vi: "Điểm của bạn bắt đầu bằng tổng giá trị mọi công trình trong thành phố của bạn." },
-    "Owning at least one district of all five colors is worth a further ": { vi: "Sở hữu ít nhất một công trình của cả năm màu sẽ được thêm " },
+    "Owning at least one district of all four basic colors is worth a further ": { vi: "Sở hữu ít nhất một công trình của cả bốn màu cơ bản sẽ được thêm " },
     " bonus points.": { vi: " điểm thưởng." },
     "The first player to complete their city gets a further ": { vi: "Người đầu tiên hoàn thiện thành phố được thêm " },
     " bonus points; everyone else who also reaches ": { vi: " điểm thưởng; những người khác cũng đạt được " },
     " districts gets ": { vi: " công trình thì được thêm " },
-    "A few unique (purple) districts add their own bonus at game end — check the card for details.": { vi: "Một vài công trình đặc biệt (màu tím) có điểm thưởng riêng khi kết thúc trò chơi — xem chi tiết trên thẻ bài." }
+    "A few unique (purple) districts add their own bonus at game end — check the card for details.": { vi: "Một vài công trình đặc biệt (màu tím) có điểm thưởng riêng khi kết thúc trò chơi — xem chi tiết trên thẻ bài." },
+    "Each game draws 14 of the 30 unique (purple) districts at random into the deck. A few of them add their own bonus at game end — check the card for details.": { vi: "Mỗi trận sẽ ngẫu nhiên chọn 14 trong số 30 công trình đặc biệt (màu tím) để đưa vào bộ bài. Một vài công trình trong số đó có điểm thưởng riêng khi kết thúc trò chơi — xem chi tiết trên thẻ bài." },
+
+    "+1 point for every district in your city with an odd build cost.": { vi: "+1 điểm cho mỗi công trình trong thành phố có giá xây dựng lẻ." },
+    "+3 points if you have 3 or more districts of the same color.": { vi: "+3 điểm nếu bạn có 3 công trình cùng màu trở lên." },
+    "+5 points if this is the only unique district in your city.": { vi: "+5 điểm nếu đây là công trình đặc biệt duy nhất trong thành phố của bạn." },
+    "+4 points at game end. Counts as 2 districts toward completing your city.": { vi: "+4 điểm khi kết thúc trò chơi. Được tính như 2 công trình khi xác định thành phố đã hoàn thành." },
+    "+5 points if you hold the crown at game end.": { vi: "+5 điểm nếu bạn đang giữ vương miện khi kết thúc trò chơi." },
+    "+1 point per card remaining in your hand at game end.": { vi: "+1 điểm cho mỗi lá bài còn lại trên tay khi kết thúc trò chơi." },
+    "Does nothing if built. Keep it in hand instead - if it's still there at game end, reveal it for +3 points.": { vi: "Không có tác dụng nếu được xây. Hãy giữ nó trên tay — nếu vẫn còn đó khi kết thúc trò chơi, lật ra để nhận +3 điểm." },
+    "At game end, counts as whichever basic color best completes your diversity bonus.": { vi: "Khi kết thúc trò chơi, được tính là màu cơ bản nào giúp hoàn thiện điểm thưởng đa dạng màu tốt nhất cho bạn." },
+    "Gain 1 extra gold whenever you choose to take gold on your turn.": { vi: "Nhận thêm 1 vàng mỗi khi bạn chọn nhận vàng trong lượt chơi của mình." },
+    "Once per turn, discard a district card from your hand to gain 2 gold.": { vi: "Mỗi lượt, có thể bỏ 1 lá công trình trên tay để nhận 2 vàng." },
+    "When you choose to draw cards, keep both instead of just one.": { vi: "Khi chọn rút bài, giữ lại cả hai lá thay vì chỉ một." },
+    "When you choose to draw cards, draw 3 and keep 1 instead of drawing 2.": { vi: "Khi chọn rút bài, rút 3 lá và giữ lại 1, thay vì rút 2 lá." },
+    "Once per turn, pay 2 gold to draw 3 district cards.": { vi: "Mỗi lượt, có thể trả 2 vàng để rút 3 lá công trình." },
+    "Once per turn, tuck a card from your hand face-down under this district. +1 point per card tucked here at game end.": { vi: "Mỗi lượt, có thể đặt úp 1 lá bài từ tay xuống dưới công trình này. +1 điểm cho mỗi lá được đặt khi kết thúc trò chơi." },
+    "If your hand is empty at the end of your turn, draw 2 district cards.": { vi: "Nếu hết lượt mà trên tay không còn lá bài nào, rút 2 lá công trình." },
+    "If you have no gold at the end of your turn, gain 1 gold.": { vi: "Nếu hết lượt mà không còn vàng, nhận thêm 1 vàng." },
+    "Pay 1 less gold when building another unique district.": { vi: "Trả ít hơn 1 vàng khi xây một công trình đặc biệt khác." },
+    "Destroy this district to build another district for free.": { vi: "Phá hủy công trình này để xây một công trình khác mà không cần trả tiền." },
+    "Cannot be destroyed by the Warlord.": { vi: "Không thể bị Quân Phiệt phá hủy." },
+    "The Warlord must pay 1 extra gold to destroy any other district you own.": { vi: "Quân Phiệt phải trả thêm 1 vàng để phá hủy bất kỳ công trình khác của bạn." },
+    "You may build a district with the same name as one already in your city.": { vi: "Bạn có thể xây một công trình trùng tên với công trình đã có trong thành phố." },
+    "Building this district doesn't count against your once-per-turn build limit.": { vi: "Việc xây công trình này không tính vào giới hạn xây dựng mỗi lượt." },
+    "Pay for districts with a mix of gold and discarded hand cards.": { vi: "Trả tiền xây công trình bằng cách kết hợp vàng và bỏ bài trên tay." },
+    "Destroy one of your own districts to build this one for free.": { vi: "Phá hủy một công trình của chính mình để xây công trình này mà không cần trả tiền." },
+    "Destroy this district to destroy any one district belonging to another player.": { vi: "Phá hủy công trình này để phá hủy một công trình bất kỳ của người chơi khác." },
+    "Counts as any one basic color you choose, for a character's income by color.": { vi: "Được tính là một màu cơ bản bất kỳ do bạn chọn, khi tính thu nhập theo màu của nhân vật." },
+    "After the character draft, you may swap characters with another player.": { vi: "Sau khi chọn nhân vật, bạn có thể đổi nhân vật với một người chơi khác." }
   };
 
   /* ============================== Game data ============================== */
@@ -564,43 +902,67 @@
   }
 
   var BASIC_DISTRICTS = [
-    { name: "Manor",        name_vi: "Trang Viên",         type: "noble",     cost: 3, count: 5 },
-    { name: "Castle",       name_vi: "Thành Lũy",          type: "noble",     cost: 4, count: 4 },
-    { name: "Palace",       name_vi: "Cung Điện",          type: "noble",     cost: 5, count: 3 },
-    { name: "Temple",       name_vi: "Đền Thờ",            type: "religious", cost: 1, count: 3 },
-    { name: "Church",       name_vi: "Nhà Thờ",            type: "religious", cost: 2, count: 3 },
-    { name: "Monastery",    name_vi: "Tu Viện",            type: "religious", cost: 3, count: 3 },
-    { name: "Cathedral",    name_vi: "Đại Giáo Đường",     type: "religious", cost: 5, count: 2 },
-    { name: "Tavern",       name_vi: "Quán Rượu",          type: "trade",     cost: 1, count: 5 },
-    { name: "Market",       name_vi: "Chợ",                type: "trade",     cost: 2, count: 4 },
-    { name: "Trading Post", name_vi: "Trạm Giao Thương",   type: "trade",     cost: 2, count: 3 },
-    { name: "Docks",        name_vi: "Bến Tàu",            type: "trade",     cost: 3, count: 3 },
-    { name: "Harbor",       name_vi: "Cảng",               type: "trade",     cost: 4, count: 3 },
-    { name: "Town Hall",    name_vi: "Tòa Thị Chính",      type: "trade",     cost: 5, count: 2 },
-    { name: "Watchtower",   name_vi: "Tháp Canh",          type: "military",  cost: 1, count: 3 },
-    { name: "Prison",       name_vi: "Nhà Tù",             type: "military",  cost: 2, count: 3 },
-    { name: "Barracks",     name_vi: "Trại Lính",          type: "military",  cost: 3, count: 3 },
-    { name: "Fortress",     name_vi: "Pháo Đài",           type: "military",  cost: 5, count: 2 }
+    { id: "manor",        name: "Manor",        name_vi: "Trang Viên",         type: "noble",     cost: 3, count: 5 },
+    { id: "castle",       name: "Castle",       name_vi: "Thành Lũy",          type: "noble",     cost: 4, count: 4 },
+    { id: "palace",       name: "Palace",       name_vi: "Cung Điện",          type: "noble",     cost: 5, count: 3 },
+    { id: "temple",       name: "Temple",       name_vi: "Đền Thờ",            type: "religious", cost: 1, count: 3 },
+    { id: "church",       name: "Church",       name_vi: "Nhà Thờ",            type: "religious", cost: 2, count: 3 },
+    { id: "monastery",    name: "Monastery",    name_vi: "Tu Viện",            type: "religious", cost: 3, count: 3 },
+    { id: "cathedral",    name: "Cathedral",    name_vi: "Đại Giáo Đường",     type: "religious", cost: 5, count: 2 },
+    { id: "tavern",       name: "Tavern",       name_vi: "Quán Rượu",          type: "trade",     cost: 1, count: 5 },
+    { id: "market",       name: "Market",       name_vi: "Chợ",                type: "trade",     cost: 2, count: 4 },
+    { id: "trading_post", name: "Trading Post", name_vi: "Trạm Giao Thương",   type: "trade",     cost: 2, count: 3 },
+    { id: "docks",        name: "Docks",        name_vi: "Bến Tàu",            type: "trade",     cost: 3, count: 3 },
+    { id: "harbor",       name: "Harbor",       name_vi: "Cảng",               type: "trade",     cost: 4, count: 3 },
+    { id: "town_hall",    name: "Town Hall",    name_vi: "Tòa Thị Chính",      type: "trade",     cost: 5, count: 2 },
+    { id: "watchtower",   name: "Watchtower",   name_vi: "Tháp Canh",          type: "military",  cost: 1, count: 3 },
+    { id: "prison",       name: "Prison",       name_vi: "Nhà Tù",             type: "military",  cost: 2, count: 3 },
+    { id: "barracks",     name: "Barracks",     name_vi: "Trại Lính",          type: "military",  cost: 3, count: 3 },
+    { id: "fortress",     name: "Fortress",     name_vi: "Pháo Đài",           type: "military",  cost: 5, count: 2 }
   ];
 
-  // The 14-unique-district "first game" cast. Only three carry an implemented
-  // effect (all end-game scoring bonuses); the rest are plain purple districts
-  // for now - see the in-app note on the scoring screen.
+  // The full 30-card unique-district pool. 14 of these are drawn at random
+  // into the deck each game (see buildFreshDeck()), matching the real
+  // rulebook instead of always using the same fixed cast. Every card gets an
+  // accurate `summary` of its real power; only the ones with a `bonus` key
+  // actually move the needle on computeScores() - the remaining powers need
+  // a genuinely new turn action (an extra draw, a discard-for-gold, a swap,
+  // destroying/rebuilding districts, ...) that isn't wired up yet. See the
+  // note on the scoring screen for exactly which is which.
   var UNIQUE_DISTRICTS = [
-    { id: "dragon_gate",       name: "Dragon Gate",       name_vi: "Cổng Rồng",            cost: 6, bonus: "flat2",      bonusText: "+2 points at game end." },
-    { id: "imperial_treasury", name: "Imperial Treasury", name_vi: "Ngân Khố Hoàng Gia",   cost: 5, bonus: "goldStash",  bonusText: "+1 point per gold you hold at game end." },
-    { id: "wishing_well",      name: "Wishing Well",      name_vi: "Giếng Ước",            cost: 5, bonus: "perUnique",  bonusText: "+1 point per unique district you own, itself included." },
-    { id: "factory",          name: "Factory",           name_vi: "Nhà Máy",              cost: 5 },
-    { id: "haunted_quarter",  name: "Haunted Quarter",   name_vi: "Khu Phố Ma",           cost: 2 },
-    { id: "keep",             name: "Keep",               name_vi: "Tháp Chủ",            cost: 3 },
-    { id: "laboratory",       name: "Laboratory",        name_vi: "Phòng Thí Nghiệm",     cost: 6 },
-    { id: "library",          name: "Library",            name_vi: "Thư Viện",            cost: 6 },
-    { id: "map_room",         name: "Map Room",          name_vi: "Phòng Bản Đồ",         cost: 3 },
-    { id: "quarry",           name: "Quarry",             name_vi: "Mỏ Đá",               cost: 5 },
-    { id: "school_of_magic",  name: "School of Magic",   name_vi: "Học Viện Pháp Thuật",  cost: 6 },
-    { id: "smithy",           name: "Smithy",             name_vi: "Lò Rèn",              cost: 6 },
-    { id: "statue",           name: "Statue",             name_vi: "Tượng Đá",            cost: 3 },
-    { id: "thieves_den",      name: "Thieves' Den",      name_vi: "Hang Trộm",            cost: 6 }
+    { id: "dragon_gate",       name: "Dragon Gate",       name_vi: "Cổng Rồng",              cost: 6, bonus: "flat2",     summary: "+2 points at game end." },
+    { id: "basilica",          name: "Basilica",          name_vi: "Vương Cung Thánh Đường", cost: 4, bonus: "oddCost",   summary: "+1 point for every district in your city with an odd build cost." },
+    { id: "capitol",           name: "Capitol",           name_vi: "Điện Capitol",           cost: 5, bonus: "typeTriple", summary: "+3 points if you have 3 or more districts of the same color." },
+    { id: "imperial_treasury", name: "Imperial Treasury", name_vi: "Ngân Khố Hoàng Gia",     cost: 5, bonus: "goldStash", summary: "+1 point per gold you hold at game end." },
+    { id: "ivory_tower",       name: "Ivory Tower",       name_vi: "Tháp Ngà",               cost: 5, bonus: "onlyUnique", summary: "+5 points if this is the only unique district in your city." },
+    { id: "monument",          name: "Monument",          name_vi: "Đài Tưởng Niệm",         cost: 4, bonus: "flat4",     summary: "+4 points at game end. Counts as 2 districts toward completing your city." },
+    { id: "statue",            name: "Statue",            name_vi: "Tượng Đài",              cost: 3, bonus: "crownAtEnd", summary: "+5 points if you hold the crown at game end." },
+    { id: "map_room",          name: "Map Room",          name_vi: "Phòng Bản Đồ",           cost: 5, bonus: "perHandCard", summary: "+1 point per card remaining in your hand at game end." },
+    { id: "secret_vault",      name: "Secret Vault",      name_vi: "Kho Bí Mật",             cost: 0, summary: "Does nothing if built. Keep it in hand instead - if it's still there at game end, reveal it for +3 points." },
+    { id: "haunted_quarter",   name: "Haunted Quarter",   name_vi: "Khu Phố Ma Ám",          cost: 2, summary: "At game end, counts as whichever basic color best completes your diversity bonus." },
+
+    { id: "gold_mine",         name: "Gold Mine",         name_vi: "Mỏ Vàng",                cost: 6, summary: "Gain 1 extra gold whenever you choose to take gold on your turn." },
+    { id: "laboratory",        name: "Laboratory",        name_vi: "Phòng Thí Nghiệm",       cost: 5, summary: "Once per turn, discard a district card from your hand to gain 2 gold." },
+    { id: "library",           name: "Library",           name_vi: "Thư Viện",               cost: 6, summary: "When you choose to draw cards, keep both instead of just one." },
+    { id: "observatory",       name: "Observatory",       name_vi: "Đài Thiên Văn",          cost: 4, summary: "When you choose to draw cards, draw 3 and keep 1 instead of drawing 2." },
+    { id: "smithy",            name: "Smithy",             name_vi: "Lò Rèn",                cost: 5, summary: "Once per turn, pay 2 gold to draw 3 district cards." },
+    { id: "museum",            name: "Museum",            name_vi: "Bảo Tàng",               cost: 4, summary: "Once per turn, tuck a card from your hand face-down under this district. +1 point per card tucked here at game end." },
+    { id: "park",              name: "Park",              name_vi: "Công Viên",              cost: 6, summary: "If your hand is empty at the end of your turn, draw 2 district cards." },
+    { id: "poor_house",        name: "Poor House",        name_vi: "Nhà Tế Bần",             cost: 4, summary: "If you have no gold at the end of your turn, gain 1 gold." },
+
+    { id: "factory",           name: "Factory",           name_vi: "Nhà Máy",                cost: 5, summary: "Pay 1 less gold when building another unique district." },
+    { id: "framework",         name: "Framework",         name_vi: "Khung Xây Dựng",         cost: 3, summary: "Destroy this district to build another district for free." },
+    { id: "keep",              name: "Keep",              name_vi: "Pháo Đài",               cost: 3, summary: "Cannot be destroyed by the Warlord." },
+    { id: "great_wall",        name: "Great Wall",        name_vi: "Vạn Lý Trường Thành",    cost: 6, summary: "The Warlord must pay 1 extra gold to destroy any other district you own." },
+    { id: "quarry",            name: "Quarry",             name_vi: "Mỏ Đá",                 cost: 5, summary: "You may build a district with the same name as one already in your city." },
+    { id: "stables",           name: "Stables",           name_vi: "Chuồng Ngựa",            cost: 2, summary: "Building this district doesn't count against your once-per-turn build limit." },
+    { id: "thieves_den",       name: "Thieves' Den",      name_vi: "Sào Huyệt Trộm",         cost: 6, summary: "Pay for districts with a mix of gold and discarded hand cards." },
+    { id: "necropolis",        name: "Necropolis",        name_vi: "Thành Phố Người Chết",   cost: 5, summary: "Destroy one of your own districts to build this one for free." },
+    { id: "armory",            name: "Armory",            name_vi: "Kho Vũ Khí",             cost: 3, summary: "Destroy this district to destroy any one district belonging to another player." },
+    { id: "wishing_well",      name: "Wishing Well",      name_vi: "Giếng Ước",              cost: 5, bonus: "perUnique", summary: "+1 point per unique district you own, itself included." },
+
+    { id: "school_of_magic",   name: "School of Magic",   name_vi: "Trường Phép Thuật",      cost: 6, summary: "Counts as any one basic color you choose, for a character's income by color." },
+    { id: "theater",           name: "Theater",            name_vi: "Nhà Hát",               cost: 6, summary: "After the character draft, you may swap characters with another player." }
   ];
 
   var RULES = {
@@ -615,6 +977,7 @@
     diversityBonus: 3,
     completionBonusFirst: 4,
     completionBonusOther: 2,
+    uniqueDraftCount: 14,
     callOrder: [1, 2, 3, 4, 5, 6, 7, 8]
   };
 
@@ -673,10 +1036,13 @@
     var cards = [];
     BASIC_DISTRICTS.forEach(function (d) {
       for (var i = 0; i < d.count; i++) {
-        cards.push({ uid: freshUid("d"), name: districtBaseName(d), type: d.type, cost: d.cost, isUnique: false });
+        cards.push({ uid: freshUid("d"), name: districtBaseName(d), type: d.type, cost: d.cost, isUnique: false, baseId: d.id });
       }
     });
-    UNIQUE_DISTRICTS.forEach(function (d) {
+    // The real rulebook draws a random subset of the 30 unique districts into
+    // the deck each game, rather than always using the same fixed cast.
+    var chosenUniques = shuffled(UNIQUE_DISTRICTS.slice()).slice(0, RULES.uniqueDraftCount);
+    chosenUniques.forEach(function (d) {
       cards.push({ uid: freshUid("u"), name: districtBaseName(d), type: "unique", cost: d.cost, isUnique: true, uniqueId: d.id, bonus: d.bonus || null });
     });
     return shuffled(cards);
@@ -686,9 +1052,33 @@
     for (var i = 0; i < UNIQUE_DISTRICTS.length; i++) if (UNIQUE_DISTRICTS[i].id === card.uniqueId) return UNIQUE_DISTRICTS[i];
     return null;
   }
+  // The card's display name is baked into whichever language was active when
+  // the deck was built (see districtBaseName), so it can't be used as a
+  // lookup key - baseId/uniqueId are the language-independent ones.
+  function districtIconId(card) { return card.isUnique ? card.uniqueId : card.baseId; }
+  // Not built through el(): document.createElement("svg") would make an
+  // HTML element, not an SVG one, so this needs the namespaced constructor.
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var XLINK_NS = "http://www.w3.org/1999/xlink";
+  function cardIcon(iconId, extraClass) {
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "card-icon" + (extraClass ? " " + extraClass : ""));
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    var use = document.createElementNS(SVG_NS, "use");
+    use.setAttribute("href", "#icon-" + iconId);
+    use.setAttributeNS(XLINK_NS, "xlink:href", "#icon-" + iconId);
+    svg.appendChild(use);
+    return svg;
+  }
   function cityHasName(city, name) { return (city || []).some(function (d) { return d.name === name; }); }
   function cityCountByType(city, type) { return (city || []).filter(function (d) { return d.type === type; }).length; }
-  function cityCompletionCount(city) { return (city || []).length; }
+  // Monument counts as 2 districts toward completing a city, so this isn't
+  // just city.length - every other call site that checks completion must
+  // route through here rather than reading .length directly.
+  function cityCompletionCount(city) {
+    return (city || []).reduce(function (sum, d) { return sum + (d.uniqueId === "monument" ? 2 : 1); }, 0);
+  }
 
   /* ============================== App bootstrap ============================== */
 
@@ -835,9 +1225,9 @@
       el("h2", {}, [tr("Ending the game & scoring")]),
       el("p", { class: "note" }, [tr("The round after any player completes a city of "), String(RULES.completionSize), tr(" districts is the last one — everyone finishes that round, then scoring begins.")]),
       el("p", { class: "note" }, [tr("Your score starts as the sum of every district's cost in your city.")]),
-      el("p", { class: "note" }, [tr("Owning at least one district of all five colors is worth a further "), String(RULES.diversityBonus), tr(" bonus points.")]),
+      el("p", { class: "note" }, [tr("Owning at least one district of all four basic colors is worth a further "), String(RULES.diversityBonus), tr(" bonus points.")]),
       el("p", { class: "note" }, [tr("The first player to complete their city gets a further "), String(RULES.completionBonusFirst), tr(" bonus points; everyone else who also reaches "), String(RULES.completionSize), tr(" districts gets "), String(RULES.completionBonusOther), tr(" bonus points.")]),
-      el("p", { class: "note" }, [tr("A few unique (purple) districts add their own bonus at game end — check the card for details.")])
+      el("p", { class: "note" }, [tr("Each game draws 14 of the 30 unique (purple) districts at random into the deck. A few of them add their own bonus at game end — check the card for details.")])
     ]);
 
     var modal = el("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": tr("How to play") }, [
@@ -922,6 +1312,7 @@
           var c = CHAR_BY_ID[cid];
           return el("div", { class: "ccard flip-in", onclick: function () { pickCharacter(cid); } }, [
             el("div", { class: "rank" }, [tr("RANK ") + c.rank]),
+            cardIcon(c.id, "char-icon"),
             el("div", { class: "cname" }, [charName(c)]),
             el("div", { class: "csummary" }, [charSummary(c)])
           ]);
@@ -1016,7 +1407,7 @@
       el("div", { class: "hand-grid" }, (myHand && myHand.cards || []).map(function (card) { return districtCard(card, { buildable: canBuildCard(myPlayer, card), onBuild: function () { buildCard(card); } }); }))
     ]));
     wrap.appendChild(el("div", { class: "scroll" }, [
-      el("h2", {}, [tr("Your city") + (myPlayer ? " (" + myPlayer.city.length + "/" + RULES.completionSize + ")" : "")]),
+      el("h2", {}, [tr("Your city") + (myPlayer ? " (" + cityCompletionCount(myPlayer.city) + "/" + RULES.completionSize + ")" : "")]),
       el("div", { class: "city-grid" }, (myPlayer ? myPlayer.city : []).map(function (card) { return districtCard(card, {}); })),
       el("div", { class: "legend" }, Object.keys(DISTRICT_TYPES).map(function (t) {
         return el("span", {}, [el("span", { class: "mini-dot", style: "background:" + DISTRICT_TYPES[t].color }), districtTypeLabel(t)]);
@@ -1030,9 +1421,10 @@
     var def = uniqueDefOf(card);
     var classes = "dcard" + (opts.buildable ? " buildable" : opts.buildable === false ? " disabled" : "");
     var node = el("div", { class: classes, style: "--district-color:" + DISTRICT_TYPES[card.type].color }, [
+      cardIcon(districtIconId(card)),
       el("div", { class: "dname" }, [card.name]),
       el("div", { class: "dtype" }, [districtTypeLabel(card.type)]),
-      def && def.bonusText ? el("div", { class: "dbonus" }, [tr(def.bonusText)]) : null,
+      def && def.summary ? el("div", { class: "dbonus" }, [tr(def.summary)]) : null,
       el("div", { class: "dcost" }, [card.cost + tr(" gold")])
     ]);
     if (opts.buildable && opts.onBuild) node.addEventListener("click", opts.onBuild);
@@ -1058,7 +1450,10 @@
     var turn = window.__turnState;
 
     var panel = el("div", { class: "turn-banner" }, [
-      el("h2", {}, [tr("Your turn — ") + charName(character)]),
+      el("div", { class: "turn-banner-head" }, [
+        cardIcon(character.id, "char-icon small"),
+        el("h2", {}, [tr("Your turn — ") + charName(character)])
+      ]),
       el("p", { class: "note" }, [charSummary(character)])
     ]);
 
@@ -1169,7 +1564,10 @@
       el("p", { class: "note" }, [
         tr("Diversity +") + RULES.diversityBonus + tr(" needs one each of Noble/Religious/Trade/Military. Completion is +") + RULES.completionBonusFirst +
         tr(" to whoever finished first, +") + RULES.completionBonusOther + tr(" to anyone else who also reached ") + RULES.completionSize +
-        tr(" districts. Dragon Gate, Imperial Treasury and Wishing Well score their printed bonus; other unique districts are scored at face value only — their special powers aren't wired up yet.")
+        tr(" districts.")
+      ]),
+      el("p", { class: "note" }, [
+        tr("11 of the 30 unique districts score an end-game bonus (printed on the card): Dragon Gate, Basilica, Capitol, Imperial Treasury, Ivory Tower, Monument, Statue, Map Room, Secret Vault, Haunted Quarter, and Wishing Well. The other 19 are scored at face value only — their special in-game powers aren't wired up yet.")
       ])
     ]));
     if (myId === state.hostId) {
@@ -1592,7 +1990,7 @@
         var cards = hs.data().cards.filter(function (c) { return c.uid !== card.uid; });
         players[i] = Object.assign({}, me, { gold: me.gold - card.cost, city: me.city.concat([card]), handSize: cards.length });
         var patch = { players: players, log: appendLog(s.log, "<b>" + esc(myProfile.name) + "</b> builds the " + card.name + ".") };
-        if (!s.gameEndTriggered && players[i].city.length >= RULES.completionSize) {
+        if (!s.gameEndTriggered && cityCompletionCount(players[i].city) >= RULES.completionSize) {
           patch.gameEndTriggered = true; patch.gameEndTriggeredBy = myId;
           patch.log = appendLog(patch.log, "<b>" + esc(myProfile.name) + "</b> has completed their city! The round will finish before scoring.");
         }
@@ -1627,8 +2025,9 @@
     }
     // Round complete.
     if (s.gameEndTriggered) {
-      var scores = computeScores(s);
-      return stateRef().update({ phase: "scoring", finalScores: scores, log: appendLog(s.log, "The city gates close. Tallying the final scores…") });
+      return computeScores(s).then(function (scores) {
+        return stateRef().update({ phase: "scoring", finalScores: scores, log: appendLog(s.log, "The city gates close. Tallying the final scores…") });
+      });
     }
     var draft = beginDraft(s.players, s.crownHolderId);
     return offerRef(draft.pickOrderIds[0]).set({ round: s.round + 1, pool: draft.pool }).then(function () {
@@ -1641,24 +2040,51 @@
     });
   }
 
+  // Secret Vault only pays off if it's still sitting unbuilt in a player's
+  // hand at game end, which means reading hand contents - hands aren't
+  // behind the data/users/ privacy prefix (see the note by handRef above),
+  // so this is reading data that's already technically world-readable, just
+  // not normally surfaced. Hence the one async step before scoring is final.
   function computeScores(s) {
-    var lastRankEntries = s.revealedThisRound || [];
-    return s.players.map(function (p) {
-      var base = (p.city || []).reduce(function (sum, d) { return sum + d.cost; }, 0);
+    var secretVaultHolder = {};
+    return Promise.all(s.players.map(function (p) {
+      return handRef(p.id).get().then(function (hs) {
+        var cards = (hs.exists && hs.data().cards) || [];
+        secretVaultHolder[p.id] = cards.some(function (c) { return c.uniqueId === "secret_vault"; });
+      }).catch(function () { secretVaultHolder[p.id] = false; });
+    })).then(function () {
+      var lastRankEntries = s.revealedThisRound || [];
       var types = ["noble", "religious", "trade", "military"];
-      var diversity = types.every(function (t) { return cityCountByType(p.city, t) > 0; }) ? RULES.diversityBonus : 0;
-      var completed = cityCompletionCount(p.city) >= RULES.completionSize;
-      var completion = completed ? (p.id === s.gameEndTriggeredBy ? RULES.completionBonusFirst : RULES.completionBonusOther) : 0;
-      var unique = 0;
-      (p.city || []).forEach(function (d) {
-        if (d.bonus === "flat2") unique += 2;
-        if (d.bonus === "goldStash") unique += p.gold;
-        if (d.bonus === "perUnique") unique += (p.city || []).filter(function (x) { return x.isUnique; }).length;
-      });
-      var total = base + diversity + completion + unique;
-      var highestRank = lastRankEntries.filter(function (r) { return r.playerId === p.id; }).reduce(function (m, r) { return Math.max(m, r.rank); }, 0);
-      return { playerId: p.id, name: p.name, base: base, diversity: diversity, completion: completion, unique: unique, total: total, highestRank: highestRank };
-    }).sort(function (a, b) { return b.total - a.total || b.highestRank - a.highestRank; });
+      return s.players.map(function (p) {
+        var base = (p.city || []).reduce(function (sum, d) { return sum + d.cost; }, 0);
+        // Haunted Quarter counts as whichever basic color is missing, so one
+        // copy can cover exactly one gap - it can't complete a city missing
+        // two or more colors.
+        var coveredTypes = types.filter(function (t) { return cityCountByType(p.city, t) > 0; });
+        var hasHauntedQuarter = (p.city || []).some(function (d) { return d.uniqueId === "haunted_quarter"; });
+        var diversity = (coveredTypes.length === 4 || (coveredTypes.length === 3 && hasHauntedQuarter)) ? RULES.diversityBonus : 0;
+        var completed = cityCompletionCount(p.city) >= RULES.completionSize;
+        var completion = completed ? (p.id === s.gameEndTriggeredBy ? RULES.completionBonusFirst : RULES.completionBonusOther) : 0;
+        var cityUniqueCount = (p.city || []).filter(function (x) { return x.isUnique; }).length;
+        var maxTypeCount = ["noble", "religious", "trade", "military", "unique"].reduce(function (m, t) { return Math.max(m, cityCountByType(p.city, t)); }, 0);
+        var unique = 0;
+        (p.city || []).forEach(function (d) {
+          if (d.bonus === "flat2") unique += 2;
+          else if (d.bonus === "flat4") unique += 4;
+          else if (d.bonus === "goldStash") unique += p.gold;
+          else if (d.bonus === "perUnique") unique += cityUniqueCount;
+          else if (d.bonus === "oddCost") unique += (p.city || []).filter(function (x) { return x.cost % 2 === 1; }).length;
+          else if (d.bonus === "typeTriple" && maxTypeCount >= 3) unique += 3;
+          else if (d.bonus === "onlyUnique" && cityUniqueCount === 1) unique += 5;
+          else if (d.bonus === "crownAtEnd" && p.id === s.crownHolderId) unique += 5;
+          else if (d.bonus === "perHandCard") unique += (p.handSize || 0);
+        });
+        if (secretVaultHolder[p.id]) unique += 3;
+        var total = base + diversity + completion + unique;
+        var highestRank = lastRankEntries.filter(function (r) { return r.playerId === p.id; }).reduce(function (m, r) { return Math.max(m, r.rank); }, 0);
+        return { playerId: p.id, name: p.name, base: base, diversity: diversity, completion: completion, unique: unique, total: total, highestRank: highestRank };
+      }).sort(function (a, b) { return b.total - a.total || b.highestRank - a.highestRank; });
+    });
   }
 
   function playAgain() {
@@ -1873,7 +2299,7 @@
         me.city = me.city.concat([chosenCard]);
         log = appendLog(log, "<b>" + esc(me.name) + "</b> builds the " + chosenCard.name + ".");
         builds += 1;
-        if (!s.gameEndTriggered && !patch.gameEndTriggered && me.city.length >= RULES.completionSize) {
+        if (!s.gameEndTriggered && !patch.gameEndTriggered && cityCompletionCount(me.city) >= RULES.completionSize) {
           patch.gameEndTriggered = true; patch.gameEndTriggeredBy = me.id;
           log = appendLog(log, "<b>" + esc(me.name) + "</b> has completed their city! The round will finish before scoring.");
         }
