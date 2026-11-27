@@ -33,7 +33,9 @@
     localStorage.setItem("citadels_local_color", myColor);
   }
 
-  var ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  var wsUrl = window.CITADELS_SERVER_URL ||
+    ((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  var ws = new WebSocket(wsUrl);
   var reqCounter = 0;
   var pending = {};   // reqId -> {resolve, reject}
   var subs = {};      // subId -> next callback

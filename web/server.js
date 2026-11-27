@@ -125,7 +125,7 @@ wss.on("connection", function (ws) {
   });
 });
 
-var port = parseInt(process.argv[2], 10) || 8080;
+var port = parseInt(process.argv[2], 10) || parseInt(process.env.PORT, 10) || 8080;
 httpServer.listen(port, function () {
   console.log("Citadels Night (local) is running.");
   console.log("  On this machine:  http://localhost:" + port + "/");

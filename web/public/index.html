@@ -310,14 +310,64 @@
   }
   .overlay-note .crest-big { font-size: 2.2rem; display: block; margin-bottom: 10px; }
 
+  /* ---- Help modal ---- */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .modal {
+    width: 100%; max-width: 640px; max-height: 85vh;
+    overflow-y: auto;
+    border: 1px solid var(--line-strong); border-radius: 12px;
+    background: var(--ground-card);
+    padding: 20px 24px 26px;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px;
+    position: sticky; top: -20px;
+    background: var(--ground-card); padding-top: 4px;
+  }
+  .modal-head h2 { font-size: 1.3rem; color: var(--gold-bright); }
+  .modal-body h2 {
+    font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--gold-bright); margin: 20px 0 8px;
+  }
+  .modal-body h2:first-child { margin-top: 0; }
+  .modal-body p { margin: 0 0 4px; }
+  .help-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+  .help-list li { font-size: 0.9rem; color: var(--ink-dim); }
+  .help-list li strong { color: var(--ink); }
+
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+
+  /* Every render() swap replaces #app's children in one shot; this gives
+     that swap a brief crossfade instead of a hard pop, for any action -
+     yours or another player's. */
+  #app > * { animation: screenIn 0.18s ease-out; }
+  @keyframes screenIn {
+    from { opacity: 0.4; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #app > * { animation: none; }
+  }
 </style>
 </head>
 <body>
 <div id="app">
   <div class="overlay-note"><span class="crest-big">&#127984;</span>Raising the gates&hellip;</div>
 </div>
+<script>
+  // Set this when the frontend is hosted separately from the backend
+  // (e.g. this page on GitHub Pages, the server on Render/Fly.io) - the
+  // wss:// URL of that deployed server's /ws endpoint. Leave "" to talk
+  // to whatever host served this page (the default for `npm start`).
+  window.CITADELS_SERVER_URL = "";
+</script>
 <script src="shim.js"></script>
 <script>
 (function () {
@@ -444,7 +494,39 @@
     "+2 points at game end.": { vi: "+2 điểm khi kết thúc trò chơi." },
     "+1 point per gold you hold at game end.": { vi: "+1 điểm cho mỗi vàng bạn giữ khi kết thúc trò chơi." },
     "+1 point per unique district you own, itself included.": { vi: "+1 điểm cho mỗi công trình đặc biệt bạn sở hữu, kể cả chính nó." },
-    " | Hand: ": { vi: " | Bài: " }
+    " | Hand: ": { vi: " | Bài: " },
+
+    "Rules": { vi: "Luật chơi" },
+    "How to play": { vi: "Cách chơi" },
+    "Close": { vi: "Đóng" },
+    "Objective": { vi: "Mục tiêu" },
+    "Build the richest, best-built city. When the game ends, your score is the total cost of every district you built, plus any bonuses below.": { vi: "Hãy xây dựng thành phố giàu có và hoàn thiện nhất. Khi trò chơi kết thúc, điểm của bạn là tổng giá trị mọi công trình bạn đã xây, cộng thêm các điểm thưởng bên dưới." },
+    "Setup": { vi: "Chuẩn bị" },
+    "Each player starts with ": { vi: "Mỗi người chơi bắt đầu với " },
+    " gold and a hand of ": { vi: " vàng và một bộ bài gồm " },
+    " district cards.": { vi: " thẻ công trình." },
+    "Choosing a character": { vi: "Chọn nhân vật" },
+    "At the start of every round, everyone secretly picks one of the 8 characters (ranked 1-8) from cards passed around the table. No one knows who picked what until that character is revealed.": { vi: "Đầu mỗi vòng, mọi người bí mật chọn một trong 8 nhân vật (được đánh số hạng từ 1-8) từ những lá bài truyền quanh bàn. Không ai biết ai đã chọn gì cho đến khi nhân vật đó được lộ diện." },
+    "Taking your turn": { vi: "Lượt chơi của bạn" },
+    "Characters are called out in order, from rank 1 to rank 8. When your character is called, it's revealed to the table and you take your turn.": { vi: "Các nhân vật được gọi theo thứ tự, từ hạng 1 đến hạng 8. Khi nhân vật của bạn được gọi, nó sẽ lộ diện trước cả bàn và bạn thực hiện lượt chơi của mình." },
+    "First, choose one: take ": { vi: "Trước tiên, chọn một trong hai: nhận " },
+    " gold, or draw ": { vi: " vàng, hoặc rút " },
+    " cards and keep just one of them.": { vi: " thẻ và chỉ giữ lại một trong số đó." },
+    "Then you may build ": { vi: "Sau đó bạn có thể xây " },
+    " district from your hand, paying its printed cost in gold. (The Architect may build more — see abilities below.)": { vi: " công trình từ bộ bài của bạn, trả đúng giá in trên thẻ bằng vàng. (Kiến Trúc Sư có thể xây nhiều hơn — xem năng lực bên dưới.)" },
+    "Character abilities": { vi: "Năng lực nhân vật" },
+    "District types": { vi: "Loại công trình" },
+    "Districts come in five colors. Several characters gain gold based on how many districts of their matching color you own — see the abilities above.": { vi: "Công trình có năm màu. Một số nhân vật nhận vàng dựa trên số công trình cùng màu mà bạn sở hữu — xem năng lực ở trên." },
+    "Ending the game & scoring": { vi: "Kết thúc trò chơi & tính điểm" },
+    "The round after any player completes a city of ": { vi: "Vòng chơi sau khi có người hoàn thiện thành phố với " },
+    " districts is the last one — everyone finishes that round, then scoring begins.": { vi: " công trình sẽ là vòng cuối cùng — mọi người hoàn tất vòng đó, rồi tính điểm." },
+    "Your score starts as the sum of every district's cost in your city.": { vi: "Điểm của bạn bắt đầu bằng tổng giá trị mọi công trình trong thành phố của bạn." },
+    "Owning at least one district of all five colors is worth a further ": { vi: "Sở hữu ít nhất một công trình của cả năm màu sẽ được thêm " },
+    " bonus points.": { vi: " điểm thưởng." },
+    "The first player to complete their city gets a further ": { vi: "Người đầu tiên hoàn thiện thành phố được thêm " },
+    " bonus points; everyone else who also reaches ": { vi: " điểm thưởng; những người khác cũng đạt được " },
+    " districts gets ": { vi: " công trình thì được thêm " },
+    "A few unique (purple) districts add their own bonus at game end — check the card for details.": { vi: "Một vài công trình đặc biệt (màu tím) có điểm thưởng riêng khi kết thúc trò chơi — xem chi tiết trên thẻ bài." }
   };
 
   /* ============================== Game data ============================== */
@@ -619,6 +701,7 @@
   var busy = false;       // guards against double-submits while a write is in flight
   var rankTimer = null;   // auto-skip timer handle for the current rankIndex
   var profileCache = {};  // id -> {name, color}
+  var showHelp = false;   // per-viewer UI toggle, not synced - same role as turn.magicianMode
 
   // `hands` and `offers` are plain shared collections (no declared rule, so the
   // platform default read:"view"/write:"interact" applies - good enough hiding in
@@ -641,37 +724,38 @@
   function aiLockRef() { return db.doc("locks/ai_turn"); }
 
   function render() {
-    app.innerHTML = "";
+    // Built off-DOM and swapped in with one replaceChildren() rather than an
+    // innerHTML="" clear followed by piecemeal appendChild() calls, so there's
+    // no blank frame between the old screen and the new one - the CSS
+    // screenIn animation on #app's children then handles the crossfade.
+    var frag = document.createDocumentFragment();
     if (!db) {
-      app.appendChild(el("div", { class: "overlay-note" }, [
+      frag.appendChild(el("div", { class: "overlay-note" }, [
         el("span", { class: "crest-big", html: "&#127984;" }),
         el("div", {}, [tr("This page needs the Claude database capability to coordinate a shared game. Open it inside claude.ai to play.")])
       ]));
-      return;
-    }
-    if (!myId) {
-      app.appendChild(el("div", { class: "overlay-note" }, [
+    } else if (!myId) {
+      frag.appendChild(el("div", { class: "overlay-note" }, [
         el("span", { class: "crest-big", html: "&#128274;" }),
         el("div", {}, [tr("Sign in to claude.ai to take a seat at the table.")])
       ]));
-      return;
-    }
-    if (!state) {
-      app.appendChild(el("div", { class: "overlay-note" }, [
+    } else if (!state) {
+      frag.appendChild(el("div", { class: "overlay-note" }, [
         el("span", { class: "crest-big", html: "&#127984;" }),
         el("div", {}, [tr("Raising the gates…")])
       ]));
-      return;
+    } else {
+      frag.appendChild(renderCrownBar());
+      var main = el("main", {});
+      if (state.phase === "lobby") main.appendChild(renderLobby());
+      else if (state.phase === "draft") main.appendChild(renderDraft());
+      else if (state.phase === "turns") main.appendChild(renderTurns());
+      else if (state.phase === "scoring") main.appendChild(renderScoring());
+      else if (state.phase === "ended") main.appendChild(renderEnded());
+      frag.appendChild(main);
+      if (showHelp) frag.appendChild(renderHelpModal());
     }
-
-    app.appendChild(renderCrownBar());
-    var main = el("main", {});
-    if (state.phase === "lobby") main.appendChild(renderLobby());
-    else if (state.phase === "draft") main.appendChild(renderDraft());
-    else if (state.phase === "turns") main.appendChild(renderTurns());
-    else if (state.phase === "scoring") main.appendChild(renderScoring());
-    else if (state.phase === "ended") main.appendChild(renderEnded());
-    app.appendChild(main);
+    app.replaceChildren(frag);
   }
 
   /* ============================== Crown bar ============================== */
@@ -703,9 +787,12 @@
       el("button", { class: lang === "vi" ? "active" : "", onclick: function () { setLang("vi"); } }, ["VI"])
     ]);
 
+    var helpBtn = el("button", { class: "btn small ghost", onclick: function () { showHelp = true; render(); } }, ["❓ ", tr("Rules")]);
+
     var rowChildren = [
       el("div", { class: "wordmark" }, [el("span", { class: "crest" }, ["\u{1F3F0}"]), "CITADELS NIGHT"]),
       el("div", { class: "status-chips" }, chips),
+      helpBtn,
       langToggle,
       meBadge
     ];
@@ -713,6 +800,56 @@
       rowChildren.push(el("button", { class: "btn small danger-line", onclick: leaveGame }, [tr("Leave game")]));
     }
     return el("div", { class: "crown-bar" }, rowChildren);
+  }
+
+  function renderHelpModal() {
+    function close() { showHelp = false; render(); }
+    var abilityItems = CHARACTERS.map(function (c) {
+      return el("li", {}, [el("strong", {}, [c.rank + ". " + charName(c)]), " — " + charSummary(c)]);
+    });
+    var typeChips = Object.keys(DISTRICT_TYPES).map(function (key) {
+      return el("span", { class: "chip" }, [el("span", { class: "mini-dot", style: "background:" + DISTRICT_TYPES[key].color }), districtTypeLabel(key)]);
+    });
+    var body = el("div", { class: "modal-body" }, [
+      el("h2", {}, [tr("Objective")]),
+      el("p", { class: "note" }, [tr("Build the richest, best-built city. When the game ends, your score is the total cost of every district you built, plus any bonuses below.")]),
+
+      el("h2", {}, [tr("Setup")]),
+      el("p", { class: "note" }, [tr("Each player starts with "), String(RULES.startingGold), tr(" gold and a hand of "), String(RULES.startingHandSize), tr(" district cards.")]),
+
+      el("h2", {}, [tr("Choosing a character")]),
+      el("p", { class: "note" }, [tr("At the start of every round, everyone secretly picks one of the 8 characters (ranked 1-8) from cards passed around the table. No one knows who picked what until that character is revealed.")]),
+
+      el("h2", {}, [tr("Taking your turn")]),
+      el("p", { class: "note" }, [tr("Characters are called out in order, from rank 1 to rank 8. When your character is called, it's revealed to the table and you take your turn.")]),
+      el("p", { class: "note" }, [tr("First, choose one: take "), String(RULES.goldAction), tr(" gold, or draw "), String(RULES.drawCount), tr(" cards and keep just one of them.")]),
+      el("p", { class: "note" }, [tr("Then you may build "), String(RULES.buildLimit), tr(" district from your hand, paying its printed cost in gold. (The Architect may build more — see abilities below.)")]),
+
+      el("h2", {}, [tr("Character abilities")]),
+      el("ol", { class: "help-list" }, abilityItems),
+
+      el("h2", {}, [tr("District types")]),
+      el("div", { class: "status-chips" }, typeChips),
+      el("p", { class: "note" }, [tr("Districts come in five colors. Several characters gain gold based on how many districts of their matching color you own — see the abilities above.")]),
+
+      el("h2", {}, [tr("Ending the game & scoring")]),
+      el("p", { class: "note" }, [tr("The round after any player completes a city of "), String(RULES.completionSize), tr(" districts is the last one — everyone finishes that round, then scoring begins.")]),
+      el("p", { class: "note" }, [tr("Your score starts as the sum of every district's cost in your city.")]),
+      el("p", { class: "note" }, [tr("Owning at least one district of all five colors is worth a further "), String(RULES.diversityBonus), tr(" bonus points.")]),
+      el("p", { class: "note" }, [tr("The first player to complete their city gets a further "), String(RULES.completionBonusFirst), tr(" bonus points; everyone else who also reaches "), String(RULES.completionSize), tr(" districts gets "), String(RULES.completionBonusOther), tr(" bonus points.")]),
+      el("p", { class: "note" }, [tr("A few unique (purple) districts add their own bonus at game end — check the card for details.")])
+    ]);
+
+    var modal = el("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": tr("How to play") }, [
+      el("div", { class: "modal-head" }, [
+        el("h2", { class: "display" }, [tr("How to play")]),
+        el("button", { class: "btn small ghost", onclick: close }, [tr("Close")])
+      ]),
+      body
+    ]);
+    modal.addEventListener("click", function (e) { e.stopPropagation(); });
+
+    return el("div", { class: "modal-backdrop", onclick: close }, [modal]);
   }
 
   /* ============================== Lobby ============================== */
