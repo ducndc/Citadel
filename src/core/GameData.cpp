@@ -84,14 +84,27 @@ RulesConfig parseRules(const json& j) {
     return rules;
 }
 
-CharacterCatalog parseCharacters(const json& j) {
+// Picks the `<field>_vi` translation when `language` asks for it and the config
+// entry actually has one, falling back to the English `<field>` otherwise - so a
+// not-yet-translated entry degrades to English instead of failing to load.
+std::string localized(const json& entry, const std::string& field, Language language) {
+    if (language == Language::Vietnamese) {
+        auto translated = entry.find(field + "_vi");
+        if (translated != entry.end() && translated->is_string()) {
+            return translated->get<std::string>();
+        }
+    }
+    return entry.value(field, std::string());
+}
+
+CharacterCatalog parseCharacters(const json& j, Language language) {
     CharacterCatalog catalog;
     for (const auto& entry : j.at("characters")) {
         models::CharacterDef def;
         def.id = entry.at("id").get<std::string>();
         def.rank = entry.at("rank").get<int>();
-        def.name = entry.at("name").get<std::string>();
-        def.summary = entry.value("summary", "");
+        def.name = localized(entry, "name", language);
+        def.summary = localized(entry, "summary", language);
         def.timing = entry.value("timing", "anytime");
         def.usageLimit = entry.value("usageLimit", "oncePerTurn");
         def.raw = entry;
@@ -100,11 +113,11 @@ CharacterCatalog parseCharacters(const json& j) {
     return catalog;
 }
 
-DistrictCatalog parseDistricts(const json& j) {
+DistrictCatalog parseDistricts(const json& j, Language language) {
     DistrictCatalog catalog;
     for (const auto& entry : j.at("basicDistricts")) {
         DistrictDef def;
-        def.name = entry.at("name").get<std::string>();
+        def.name = localized(entry, "name", language);
         def.type = models::districtTypeFromString(entry.at("type").get<std::string>());
         def.cost = entry.at("cost").get<int>();
         def.count = entry.value("count", 1);
@@ -115,7 +128,7 @@ DistrictCatalog parseDistricts(const json& j) {
     for (const auto& entry : j.at("uniqueDistricts")) {
         DistrictDef def;
         def.id = entry.at("id").get<std::string>();
-        def.name = entry.at("name").get<std::string>();
+        def.name = localized(entry, "name", language);
         def.cost = entry.at("cost").get<int>();
         def.type = models::DistrictType::Unique;
         def.isUnique = true;
@@ -139,11 +152,11 @@ const SelectionPhaseEntry& RulesConfig::selectionEntry(int playerCount, bool nin
     return it->second;
 }
 
-GameData GameData::loadFromDirectory(const std::string& configDir) {
+GameData GameData::loadFromDirectory(const std::string& configDir, Language language) {
     GameData data;
     data.rules = parseRules(loadJsonFile(configDir + "/game_rules.json"));
-    data.characters = parseCharacters(loadJsonFile(configDir + "/characters.json"));
-    data.districts = parseDistricts(loadJsonFile(configDir + "/districts.json"));
+    data.characters = parseCharacters(loadJsonFile(configDir + "/characters.json"), language);
+    data.districts = parseDistricts(loadJsonFile(configDir + "/districts.json"), language);
     return data;
 }
 

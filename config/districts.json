@@ -1,32 +1,138 @@
 {
   "$schema": "citadels.districts.v1",
   "basicDistricts": [
-    { "name": "Manor", "type": "Noble", "cost": 3, "count": 5 },
-    { "name": "Castle", "type": "Noble", "cost": 4, "count": 4 },
-    { "name": "Palace", "type": "Noble", "cost": 5, "count": 3 },
-
-    { "name": "Temple", "type": "Religious", "cost": 1, "count": 3 },
-    { "name": "Church", "type": "Religious", "cost": 2, "count": 3 },
-    { "name": "Monastery", "type": "Religious", "cost": 3, "count": 3 },
-    { "name": "Cathedral", "type": "Religious", "cost": 5, "count": 2 },
-
-    { "name": "Tavern", "type": "Trade", "cost": 1, "count": 5 },
-    { "name": "Market", "type": "Trade", "cost": 2, "count": 4 },
-    { "name": "Trading Post", "type": "Trade", "cost": 2, "count": 3 },
-    { "name": "Docks", "type": "Trade", "cost": 3, "count": 3 },
-    { "name": "Harbor", "type": "Trade", "cost": 4, "count": 3 },
-    { "name": "Town Hall", "type": "Trade", "cost": 5, "count": 2 },
-
-    { "name": "Watchtower", "type": "Military", "cost": 1, "count": 3 },
-    { "name": "Prison", "type": "Military", "cost": 2, "count": 3 },
-    { "name": "Barracks", "type": "Military", "cost": 3, "count": 3 },
-    { "name": "Fortress", "type": "Military", "cost": 5, "count": 2 }
+    {
+      "name": "Manor",
+      "name_vi": "Trang Viên",
+      "type": "Noble",
+      "cost": 3,
+      "count": 5
+    },
+    {
+      "name": "Castle",
+      "name_vi": "Thành Lũy",
+      "type": "Noble",
+      "cost": 4,
+      "count": 4
+    },
+    {
+      "name": "Palace",
+      "name_vi": "Cung Điện",
+      "type": "Noble",
+      "cost": 5,
+      "count": 3
+    },
+    {
+      "name": "Temple",
+      "name_vi": "Đền Thờ",
+      "type": "Religious",
+      "cost": 1,
+      "count": 3
+    },
+    {
+      "name": "Church",
+      "name_vi": "Nhà Thờ",
+      "type": "Religious",
+      "cost": 2,
+      "count": 3
+    },
+    {
+      "name": "Monastery",
+      "name_vi": "Tu Viện",
+      "type": "Religious",
+      "cost": 3,
+      "count": 3
+    },
+    {
+      "name": "Cathedral",
+      "name_vi": "Đại Giáo Đường",
+      "type": "Religious",
+      "cost": 5,
+      "count": 2
+    },
+    {
+      "name": "Tavern",
+      "name_vi": "Quán Rượu",
+      "type": "Trade",
+      "cost": 1,
+      "count": 5
+    },
+    {
+      "name": "Market",
+      "name_vi": "Chợ",
+      "type": "Trade",
+      "cost": 2,
+      "count": 4
+    },
+    {
+      "name": "Trading Post",
+      "name_vi": "Trạm Giao Thương",
+      "type": "Trade",
+      "cost": 2,
+      "count": 3
+    },
+    {
+      "name": "Docks",
+      "name_vi": "Bến Tàu",
+      "type": "Trade",
+      "cost": 3,
+      "count": 3
+    },
+    {
+      "name": "Harbor",
+      "name_vi": "Cảng",
+      "type": "Trade",
+      "cost": 4,
+      "count": 3
+    },
+    {
+      "name": "Town Hall",
+      "name_vi": "Tòa Thị Chính",
+      "type": "Trade",
+      "cost": 5,
+      "count": 2
+    },
+    {
+      "name": "Watchtower",
+      "name_vi": "Tháp Canh",
+      "type": "Military",
+      "cost": 1,
+      "count": 3
+    },
+    {
+      "name": "Prison",
+      "name_vi": "Nhà Tù",
+      "type": "Military",
+      "cost": 2,
+      "count": 3
+    },
+    {
+      "name": "Barracks",
+      "name_vi": "Trại Lính",
+      "type": "Military",
+      "cost": 3,
+      "count": 3
+    },
+    {
+      "name": "Fortress",
+      "name_vi": "Pháo Đài",
+      "type": "Military",
+      "cost": 5,
+      "count": 2
+    }
   ],
-  "basicDistrictTotals": { "Noble": 12, "Religious": 11, "Trade": 20, "Military": 11, "sum": 54 },
+  "basicDistrictTotals": {
+    "Noble": 12,
+    "Religious": 11,
+    "Trade": 20,
+    "Military": 11,
+    "sum": 54
+  },
   "uniqueDistricts": [
     {
       "id": "armory",
       "name": "Armory",
+      "name_vi": "Xưởng Vũ Khí",
       "cost": 3,
       "costConfidence": "high",
       "effectKey": "selfDestructToDestroyDistrict",
@@ -36,6 +142,7 @@
     {
       "id": "basilica",
       "name": "Basilica",
+      "name_vi": "Đại Thánh Đường",
       "cost": 4,
       "costConfidence": "high",
       "effectKey": "endGameBonusPerOddCostDistrict",
@@ -44,6 +151,7 @@
     {
       "id": "capitol",
       "name": "Capitol",
+      "name_vi": "Nghị Viện",
       "cost": 5,
       "costConfidence": "high",
       "effectKey": "endGameBonusIfThreeSameType",
@@ -53,24 +161,31 @@
     {
       "id": "dragon_gate",
       "name": "Dragon Gate",
+      "name_vi": "Cổng Rồng",
       "cost": 6,
       "costConfidence": "verified-scan",
       "effectKey": "endGameFlatBonus",
-      "effectParams": { "points": 2 },
+      "effectParams": {
+        "points": 2
+      },
       "summary": "At the end of the game, score 2 extra points."
     },
     {
       "id": "factory",
       "name": "Factory",
+      "name_vi": "Nhà Máy",
       "cost": 5,
       "costConfidence": "medium",
       "effectKey": "discountOtherUniqueDistricts",
-      "effectParams": { "discount": 1 },
+      "effectParams": {
+        "discount": 1
+      },
       "summary": "After building the Factory, your other unique districts cost 1 gold less to build."
     },
     {
       "id": "framework",
       "name": "Framework",
+      "name_vi": "Giàn Giáo",
       "cost": 3,
       "costConfidence": "high",
       "effectKey": "selfDestructToBuildFree",
@@ -80,25 +195,32 @@
     {
       "id": "gold_mine",
       "name": "Gold Mine",
+      "name_vi": "Mỏ Vàng",
       "cost": 6,
       "costConfidence": "high",
       "effectKey": "bonusGoldWhenGatheringGold",
-      "effectParams": { "bonus": 1 },
+      "effectParams": {
+        "bonus": 1
+      },
       "summary": "If you choose to gather gold this turn, gain 1 extra gold."
     },
     {
       "id": "great_wall",
       "name": "Great Wall",
+      "name_vi": "Trường Thành",
       "cost": 6,
       "costConfidence": "high",
       "effectKey": "rank8SurchargeOnThisCity",
-      "effectParams": { "extraGoldRequired": 1 },
+      "effectParams": {
+        "extraGoldRequired": 1
+      },
       "summary": "The rank-8 character must pay 1 additional gold to destroy or exchange any district in your city.",
       "clarification": "Does not apply to the district the Diplomat is giving away from their own city."
     },
     {
       "id": "haunted_quarter",
       "name": "Haunted Quarter",
+      "name_vi": "Khu Phố Ma",
       "cost": 2,
       "costConfidence": "verified-scan",
       "effectKey": "endGameChooseDistrictType",
@@ -108,6 +230,7 @@
     {
       "id": "imperial_treasury",
       "name": "Imperial Treasury",
+      "name_vi": "Ngân Khố Hoàng Gia",
       "cost": 5,
       "costConfidence": "verified-scan",
       "effectKey": "endGameBonusPerGoldInStash",
@@ -116,16 +239,20 @@
     {
       "id": "ivory_tower",
       "name": "Ivory Tower",
+      "name_vi": "Tháp Ngà",
       "cost": 5,
       "costConfidence": "high",
       "effectKey": "endGameBonusIfOnlyUnique",
-      "effectParams": { "points": 5 },
+      "effectParams": {
+        "points": 5
+      },
       "summary": "If the Ivory Tower is the only unique district in your city at the end of the game, score 5 extra points.",
       "clarification": "If Haunted Quarter is the only other unique district and its owner chose a non-Unique type for it, Ivory Tower still scores."
     },
     {
       "id": "keep",
       "name": "Keep",
+      "name_vi": "Tháp Chủ",
       "cost": 3,
       "costConfidence": "verified-scan",
       "effectKey": "immuneToRank8",
@@ -134,15 +261,20 @@
     {
       "id": "laboratory",
       "name": "Laboratory",
+      "name_vi": "Phòng Thí Nghiệm",
       "cost": 6,
       "costConfidence": "medium",
       "effectKey": "discardCardForGold",
-      "effectParams": { "cardsDiscarded": 1, "goldGained": 2 },
+      "effectParams": {
+        "cardsDiscarded": 1,
+        "goldGained": 2
+      },
       "summary": "Once per turn, discard 1 card from your hand to gain 2 gold."
     },
     {
       "id": "library",
       "name": "Library",
+      "name_vi": "Thư Viện",
       "cost": 6,
       "costConfidence": "verified-scan",
       "effectKey": "keepAllDrawnCards",
@@ -151,6 +283,7 @@
     {
       "id": "map_room",
       "name": "Map Room",
+      "name_vi": "Phòng Bản Đồ",
       "cost": 3,
       "costConfidence": "verified-scan",
       "effectKey": "endGameBonusPerCardInHand",
@@ -159,15 +292,20 @@
     {
       "id": "monument",
       "name": "Monument",
+      "name_vi": "Tượng Đài",
       "cost": 4,
       "costConfidence": "high",
       "effectKey": "countsAsTwoDistrictsCappedBuild",
-      "effectParams": { "maxCityBeforeBlocked": 5, "countsAs": 2 },
+      "effectParams": {
+        "maxCityBeforeBlocked": 5,
+        "countsAs": 2
+      },
       "summary": "Cannot be built if your city already has 5 or more districts. Counts as 2 districts toward reaching the completed-city size."
     },
     {
       "id": "museum",
       "name": "Museum",
+      "name_vi": "Viện Bảo Tàng",
       "cost": 4,
       "costConfidence": "high",
       "effectKey": "stashCardsForEndGamePoints",
@@ -177,6 +315,7 @@
     {
       "id": "necropolis",
       "name": "Necropolis",
+      "name_vi": "Thành Mộ",
       "cost": 5,
       "costConfidence": "high",
       "effectKey": "selfBuildByDestroyingOwnDistrict",
@@ -186,6 +325,7 @@
     {
       "id": "observatory",
       "name": "Observatory",
+      "name_vi": "Đài Quan Sát",
       "cost": 5,
       "costConfidence": "medium",
       "effectKey": "drawThreeInsteadOfTwo",
@@ -194,26 +334,33 @@
     {
       "id": "park",
       "name": "Park",
+      "name_vi": "Công Viên",
       "cost": 6,
       "costConfidence": "high",
       "effectKey": "bonusCardsIfHandEmpty",
-      "effectParams": { "cardsGained": 2 },
+      "effectParams": {
+        "cardsGained": 2
+      },
       "summary": "If you have no cards in hand at the end of your turn, gain 2 cards from the deck.",
       "clarification": "Does not resolve if the owner is the Witch and does not resume their turn this round."
     },
     {
       "id": "poor_house",
       "name": "Poor House",
+      "name_vi": "Nhà Tế Bần",
       "cost": 4,
       "costConfidence": "medium",
       "effectKey": "bonusGoldIfStashEmpty",
-      "effectParams": { "goldGained": 1 },
+      "effectParams": {
+        "goldGained": 1
+      },
       "summary": "If you have no gold in your stash at the end of your turn, gain 1 gold from the bank.",
       "clarification": "Applied before the Alchemist's refund if both are in play for the same player and the player has 0 gold."
     },
     {
       "id": "quarry",
       "name": "Quarry",
+      "name_vi": "Mỏ Đá",
       "cost": 5,
       "costConfidence": "medium",
       "effectKey": "allowDuplicateDistricts",
@@ -223,6 +370,7 @@
     {
       "id": "school_of_magic",
       "name": "School of Magic",
+      "name_vi": "Học Viện Pháp Thuật",
       "cost": 6,
       "costConfidence": "verified-scan",
       "effectKey": "countsAsChosenTypeForIncome",
@@ -232,25 +380,33 @@
     {
       "id": "secret_vault",
       "name": "Secret Vault",
+      "name_vi": "Hầm Bí Mật",
       "cost": 0,
       "costConfidence": "high",
       "effectKey": "cannotBuildEndGameHandBonus",
-      "effectParams": { "points": 3 },
+      "effectParams": {
+        "points": 3
+      },
       "summary": "Cannot be built. Reveal it from your hand at the end of the game to score 3 extra points.",
       "cannotBeBuilt": true
     },
     {
       "id": "smithy",
       "name": "Smithy",
+      "name_vi": "Lò Rèn",
       "cost": 6,
       "costConfidence": "medium",
       "effectKey": "payGoldForCards",
-      "effectParams": { "goldCost": 2, "cardsGained": 3 },
+      "effectParams": {
+        "goldCost": 2,
+        "cardsGained": 3
+      },
       "summary": "Once per turn, pay 2 gold to draw 3 cards from the deck."
     },
     {
       "id": "stables",
       "name": "Stables",
+      "name_vi": "Chuồng Ngựa",
       "cost": 2,
       "costConfidence": "high",
       "effectKey": "doesNotCountTowardBuildLimit",
@@ -259,15 +415,19 @@
     {
       "id": "statue",
       "name": "Statue",
+      "name_vi": "Tượng Đá",
       "cost": 3,
       "costConfidence": "verified-scan",
       "effectKey": "endGameBonusIfHoldingCrown",
-      "effectParams": { "points": 5 },
+      "effectParams": {
+        "points": 5
+      },
       "summary": "If you hold the crown at the end of the game, score 5 extra points."
     },
     {
       "id": "theater",
       "name": "Theater",
+      "name_vi": "Nhà Hát",
       "cost": 6,
       "costConfidence": "medium",
       "effectKey": "exchangeCharacterAfterSelection",
@@ -276,15 +436,19 @@
     {
       "id": "thieves_den",
       "name": "Thieves' Den",
+      "name_vi": "Hang Trộm",
       "cost": 6,
       "costConfidence": "high",
       "effectKey": "payWithCards",
-      "effectParams": { "cardToGoldRate": 1 },
+      "effectParams": {
+        "cardToGoldRate": 1
+      },
       "summary": "You may pay for the Thieves' Den partially or fully with cards from your hand, at a rate of 1 card per 1 gold."
     },
     {
       "id": "wishing_well",
       "name": "Wishing Well",
+      "name_vi": "Giếng Ước",
       "cost": 5,
       "costConfidence": "high",
       "effectKey": "endGameBonusPerUniqueDistrict",

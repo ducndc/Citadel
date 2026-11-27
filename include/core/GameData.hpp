@@ -7,6 +7,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "core/Language.hpp"
 #include "models/CharacterCard.hpp"
 #include "models/DistrictType.hpp"
 
@@ -118,7 +119,12 @@ struct GameData {
     CharacterCatalog characters;
     DistrictCatalog districts;
 
-    static GameData loadFromDirectory(const std::string& configDir);
+    // `language` selects which translation of each character's/district's `name`
+    // (and a character's `summary`) gets hoisted into CharacterDef/DistrictDef -
+    // falling back to the English field whenever a translated one is missing, so
+    // a partially-translated config never fails to load. `raw` always keeps the
+    // full JSON entry (every language's fields included) regardless of `language`.
+    static GameData loadFromDirectory(const std::string& configDir, Language language = Language::English);
 };
 
 } // namespace citadels::core

@@ -5,20 +5,32 @@
       "id": "assassin",
       "rank": 1,
       "name": "Assassin",
+      "name_vi": "Sát Thủ",
       "summary": "Name another character to assassinate. The named character is skipped entirely this round and never reveals their card.",
+      "summary_vi": "Chỉ đích danh một nhân vật khác để ám sát. Nhân vật bị gọi tên sẽ bị bỏ qua hoàn toàn lượt này và không bao giờ lật bài.",
       "timing": "duringOwnTurn",
       "usageLimit": "oncePerTurn",
-      "targeting": { "type": "character", "restrictions": [] },
-      "notes": ["The assassinated player's turn is entirely skipped later this round; they do not gather resources, build, or use their ability."]
+      "targeting": {
+        "type": "character",
+        "restrictions": []
+      },
+      "notes": [
+        "The assassinated player's turn is entirely skipped later this round; they do not gather resources, build, or use their ability."
+      ]
     },
     {
       "id": "witch",
       "rank": 1,
       "name": "Witch",
+      "name_vi": "Phù Thủy",
       "summary": "First gather your own resources, then name a character to bewitch; your turn is put on hold. When the bewitched character is called, they only gather resources and their turn ends immediately (no build, no ability). You then resume your turn playing as that character: use their abilities/restrictions, their hand and city, your own gold stash.",
+      "summary_vi": "Thu thập tài nguyên của bạn trước, sau đó chỉ đích danh một nhân vật để bỏ bùa; lượt của bạn sẽ bị tạm hoãn. Khi nhân vật bị bỏ bùa được gọi tên, họ chỉ được thu thập tài nguyên rồi lượt kết thúc ngay (không xây, không dùng năng lực). Sau đó bạn tiếp tục lượt của mình trong vai nhân vật đó: dùng năng lực/hạn chế của họ, tay bài và thành phố của họ, nhưng vàng của chính bạn.",
       "timing": "afterResourceGathering",
       "usageLimit": "oncePerTurn",
-      "targeting": { "type": "character", "restrictions": [] },
+      "targeting": {
+        "type": "character",
+        "restrictions": []
+      },
       "notes": [
         "Only resource-gathering district effects (Gold Mine, Library, Observatory) may be used by the bewitched player before control passes.",
         "If the bewitched character is King/Patrician, they still take the crown; if Emperor, the Witch's controller chooses who receives the crown and takes the resource.",
@@ -30,10 +42,18 @@
       "id": "magistrate",
       "rank": 1,
       "name": "Magistrate",
+      "name_vi": "Quan Tòa",
       "summary": "Take 3 warrant markers and secretly assign them face-down to 3 different character cards; exactly one is the signed warrant (the real target). If the targeted player pays to build a district this turn, you may reveal the signed warrant to confiscate that district into your own city for free instead.",
+      "summary_vi": "Lấy 3 thẻ trạng lệnh và bí mật gán úp cho 3 nhân vật khác nhau; chỉ một trong số đó là trạng lệnh đã ký (mục tiêu thật). Nếu người chơi bị nhắm xây một công trình trong lượt này, bạn có thể lật trạng lệnh đã ký để tịch thu công trình đó vào thành phố của mình miễn phí.",
       "timing": "duringOwnTurn",
       "usageLimit": "oncePerTurn",
-      "targeting": { "type": "character", "restrictions": ["cannotTargetOwnCharacterRevealLater"], "targetCount": 3 },
+      "targeting": {
+        "type": "character",
+        "restrictions": [
+          "cannotTargetOwnCharacterRevealLater"
+        ],
+        "targetCount": 3
+      },
       "notes": [
         "Only the first district the targeted player pays to build each turn can be confiscated.",
         "The confiscated district still counts toward the targeted player's build limit; they get their gold back.",
@@ -44,66 +64,115 @@
       "id": "thief",
       "rank": 2,
       "name": "Thief",
+      "name_vi": "Trộm",
       "summary": "Name another character to rob. When that character is revealed to take their turn, immediately take all of their gold.",
+      "summary_vi": "Chỉ đích danh một nhân vật khác để cướp. Khi nhân vật đó lộ diện để chơi lượt của họ, lập tức lấy hết vàng của họ.",
       "timing": "duringOwnTurn",
       "usageLimit": "oncePerTurn",
-      "targeting": { "type": "character", "restrictions": ["cannotTargetRank1", "cannotTargetKilled", "cannotTargetBewitched"] }
+      "targeting": {
+        "type": "character",
+        "restrictions": [
+          "cannotTargetRank1",
+          "cannotTargetKilled",
+          "cannotTargetBewitched"
+        ]
+      }
     },
     {
       "id": "spy",
       "rank": 2,
       "name": "Spy",
+      "name_vi": "Gián Điệp",
       "summary": "Choose another player and name a district type. Look at their hand; for each card of that type, take 1 gold from their stash and gain 1 card from the deck.",
+      "summary_vi": "Chọn một người chơi khác và chỉ định một loại công trình. Xem tay bài của họ; với mỗi thẻ thuộc loại đó, lấy 1 vàng từ kho của họ và nhận 1 thẻ từ bộ bài.",
       "timing": "duringOwnTurn",
       "usageLimit": "oncePerTurn",
-      "targeting": { "type": "playerAndDistrictType", "restrictions": [] },
-      "notes": ["If the target has fewer gold than matching cards, take all their gold but still gain a card per matching card."]
+      "targeting": {
+        "type": "playerAndDistrictType",
+        "restrictions": []
+      },
+      "notes": [
+        "If the target has fewer gold than matching cards, take all their gold but still gain a card per matching card."
+      ]
     },
     {
       "id": "blackmailer",
       "rank": 2,
       "name": "Blackmailer",
+      "name_vi": "Kẻ Tống Tiền",
       "summary": "Take 2 threat markers and secretly assign them to 2 different character cards; one shows the flowered lace (the real target), the other is a decoy — both players are threatened. A threatened player must resolve the threat before using abilities or building: they may bribe you with half their gold (rounded down) to remove the marker unrevealed, or you may reveal it — if it is the flowered lace, you take all their gold.",
+      "summary_vi": "Lấy 2 thẻ đe dọa và bí mật gán cho 2 nhân vật khác nhau; một thẻ có hoa văn (mục tiêu thật), thẻ còn lại là mồi nhử - cả hai người chơi đều bị đe dọa. Người bị đe dọa phải giải quyết lời đe dọa trước khi dùng năng lực hoặc xây dựng: họ có thể hối lộ bạn nửa số vàng (làm tròn xuống) để gỡ thẻ mà không lật, hoặc bạn có thể lật thẻ - nếu đó là thẻ có hoa văn, bạn lấy hết vàng của họ.",
       "timing": "duringOwnTurn",
       "usageLimit": "oncePerTurn",
-      "targeting": { "type": "character", "restrictions": ["cannotTargetRank1", "cannotTargetKilled", "cannotTargetBewitched"], "targetCount": 2 },
-      "notes": ["A threatened player may only use resource-gathering district effects (Gold Mine, Library, Observatory) before resolving the threat."]
+      "targeting": {
+        "type": "character",
+        "restrictions": [
+          "cannotTargetRank1",
+          "cannotTargetKilled",
+          "cannotTargetBewitched"
+        ],
+        "targetCount": 2
+      },
+      "notes": [
+        "A threatened player may only use resource-gathering district effects (Gold Mine, Library, Observatory) before resolving the threat."
+      ]
     },
     {
       "id": "magician",
       "rank": 3,
       "name": "Magician",
+      "name_vi": "Pháp Sư",
       "summary": "Either exchange your entire hand with another player's hand, or discard any number of cards face-down to gain an equal number of new cards from the deck.",
+      "summary_vi": "Hoặc đổi toàn bộ tay bài của bạn với một người chơi khác, hoặc bỏ úp bất kỳ số thẻ nào để nhận lại số thẻ mới tương ứng từ bộ bài.",
       "timing": "duringOwnTurn",
       "usageLimit": "oncePerTurn",
-      "targeting": { "type": "playerOrNone", "restrictions": [] }
+      "targeting": {
+        "type": "playerOrNone",
+        "restrictions": []
+      }
     },
     {
       "id": "wizard",
       "rank": 3,
       "name": "Wizard",
+      "name_vi": "Thuật Sĩ",
       "summary": "Look at another player's hand and choose one card. Either pay to build it immediately in your city (not counting toward your build limit) or add it to your hand.",
+      "summary_vi": "Xem tay bài của một người chơi khác và chọn một thẻ. Hoặc trả tiền để xây ngay vào thành phố của bạn (không tính vào giới hạn xây), hoặc thêm vào tay bài của bạn.",
       "timing": "duringOwnTurn",
       "usageLimit": "oncePerTurn",
-      "targeting": { "type": "player", "restrictions": [] },
-      "notes": ["Districts built this turn may duplicate a district already in the Wizard's city."]
+      "targeting": {
+        "type": "player",
+        "restrictions": []
+      },
+      "notes": [
+        "Districts built this turn may duplicate a district already in the Wizard's city."
+      ]
     },
     {
       "id": "seer",
       "rank": 3,
       "name": "Seer",
+      "name_vi": "Nhà Tiên Tri",
       "summary": "Take 1 random card from each other player's hand into your own hand. Then give back 1 card from your hand to each player you took from (not necessarily the same card).",
+      "summary_vi": "Lấy ngẫu nhiên 1 thẻ từ tay bài của mỗi người chơi khác vào tay bài của bạn. Sau đó trả lại 1 thẻ từ tay bài của bạn cho mỗi người bạn đã lấy (không nhất thiết là thẻ đó).",
       "timing": "duringOwnTurn",
       "usageLimit": "oncePerTurn",
-      "targeting": { "type": "allOtherPlayers", "restrictions": [] },
+      "targeting": {
+        "type": "allOtherPlayers",
+        "restrictions": []
+      },
       "buildLimitOverride": 2,
-      "notes": ["A player with 0 cards in hand is skipped (no card taken, none given)."]
+      "notes": [
+        "A player with 0 cards in hand is skipped (no card taken, none given)."
+      ]
     },
     {
       "id": "king",
       "rank": 4,
       "name": "King",
+      "name_vi": "Vua",
       "summary": "Gain 1 gold per Noble district in your city. At some point this turn you must take the crown and become the crowned player.",
+      "summary_vi": "Nhận 1 vàng cho mỗi công trình Quý Tộc trong thành phố của bạn. Vào một thời điểm nào đó trong lượt này, bạn phải nhận vương miện và trở thành người đội vương miện.",
       "timing": "anytime",
       "usageLimit": "passiveIncome",
       "mustTakeCrown": true,
@@ -118,14 +187,18 @@
       "id": "emperor",
       "rank": 4,
       "name": "Emperor",
+      "name_vi": "Hoàng Đế",
       "summary": "Gain 1 gold per Noble district in your city. At some point this turn you must take the crown from its holder and give it to a different player (not yourself), taking 1 gold or 1 random card from that new holder.",
+      "summary_vi": "Nhận 1 vàng cho mỗi công trình Quý Tộc trong thành phố của bạn. Vào một thời điểm nào đó trong lượt này, bạn phải lấy vương miện từ người đang giữ và trao cho một người chơi khác (không phải bạn), nhận lại 1 vàng hoặc 1 thẻ ngẫu nhiên từ người đó.",
       "timing": "anytime",
       "usageLimit": "passiveIncome",
       "mustTakeCrown": true,
       "incomeDistrictType": "Noble",
       "incomeResource": "gold",
       "minPlayers": 3,
-      "notUsableWithPlayerCounts": [2],
+      "notUsableWithPlayerCounts": [
+        2
+      ],
       "notes": [
         "If the new crown holder has neither gold nor cards, nothing is taken.",
         "If killed, the crown-and-take still resolves at end of round, but no resource is taken from the new holder."
@@ -135,103 +208,144 @@
       "id": "patrician",
       "rank": 4,
       "name": "Patrician",
+      "name_vi": "Quý Tộc",
       "summary": "Gain 1 card per Noble district in your city. At some point this turn you must take the crown.",
+      "summary_vi": "Nhận 1 thẻ cho mỗi công trình Quý Tộc trong thành phố của bạn. Vào một thời điểm nào đó trong lượt này, bạn phải nhận vương miện.",
       "timing": "anytime",
       "usageLimit": "passiveIncome",
       "mustTakeCrown": true,
       "incomeDistrictType": "Noble",
       "incomeResource": "card",
-      "notes": ["If killed, still takes the crown at end of round, as the King does."]
+      "notes": [
+        "If killed, still takes the crown at end of round, as the King does."
+      ]
     },
     {
       "id": "bishop",
       "rank": 5,
       "name": "Bishop",
+      "name_vi": "Giám Mục",
       "summary": "Gain 1 gold per Religious district in your city. This round, the rank-8 character cannot use its ability on your districts.",
+      "summary_vi": "Nhận 1 vàng cho mỗi công trình Tôn Giáo trong thành phố của bạn. Vòng này, nhân vật hạng 8 không thể dùng năng lực lên các công trình của bạn.",
       "timing": "anytime",
       "usageLimit": "passiveIncome",
       "incomeDistrictType": "Religious",
       "incomeResource": "gold",
-      "notes": ["Protection lapses if the Bishop is killed; protection persists even if the Bishop is bewitched (the rank-8 character still cannot target the Bishop's districts, though it can target the Witch's own)."]
+      "notes": [
+        "Protection lapses if the Bishop is killed; protection persists even if the Bishop is bewitched (the rank-8 character still cannot target the Bishop's districts, though it can target the Witch's own)."
+      ]
     },
     {
       "id": "abbot",
       "rank": 5,
       "name": "Abbot",
+      "name_vi": "Tu Viện Trưởng",
       "summary": "Gain gold and/or cards for your Religious districts (any combination of the two resources, declared before taking them). If you are not the richest player at any point this turn, the richest player must give you 1 gold.",
+      "summary_vi": "Nhận vàng và/hoặc thẻ cho các công trình Tôn Giáo của bạn (bất kỳ tổ hợp nào giữa hai loại tài nguyên, công bố trước khi nhận). Nếu bạn không phải người giàu nhất vào bất kỳ thời điểm nào trong lượt này, người giàu nhất phải đưa bạn 1 vàng.",
       "timing": "anytime",
       "usageLimit": "passiveIncome",
       "incomeDistrictType": "Religious",
       "incomeResource": "goldOrCardChoice",
-      "notes": ["If there is a tie for richest, the Abbot chooses who pays; if the Abbot is among those tied, no gold is received."]
+      "notes": [
+        "If there is a tie for richest, the Abbot chooses who pays; if the Abbot is among those tied, no gold is received."
+      ]
     },
     {
       "id": "cardinal",
       "rank": 5,
       "name": "Cardinal",
+      "name_vi": "Hồng Y",
       "summary": "Gain 1 card per Religious district in your city. If short of gold to build a district, you may take the remainder needed from another player, giving them 1 card per gold taken.",
+      "summary_vi": "Nhận 1 thẻ cho mỗi công trình Tôn Giáo trong thành phố của bạn. Nếu thiếu vàng để xây một công trình, bạn có thể lấy phần còn thiếu từ một người chơi khác, đổi lại 1 thẻ cho mỗi vàng đã lấy.",
       "timing": "anytime",
       "usageLimit": "passiveIncome",
       "incomeDistrictType": "Religious",
       "incomeResource": "card",
-      "notes": ["The targeted player cannot refuse; the Cardinal cannot take more gold than needed to complete the build."]
+      "notes": [
+        "The targeted player cannot refuse; the Cardinal cannot take more gold than needed to complete the build."
+      ]
     },
     {
       "id": "merchant",
       "rank": 6,
       "name": "Merchant",
+      "name_vi": "Thương Gia",
       "summary": "Gain 1 gold per Trade district in your city, plus 1 extra gold regardless of which resource action you chose.",
+      "summary_vi": "Nhận 1 vàng cho mỗi công trình Thương Mại trong thành phố của bạn, cộng thêm 1 vàng bất kể bạn chọn hành động tài nguyên nào.",
       "timing": "anytime",
       "usageLimit": "passiveIncome",
       "incomeDistrictType": "Trade",
       "incomeResource": "gold",
-      "flatBonus": { "resource": "gold", "amount": 1 }
+      "flatBonus": {
+        "resource": "gold",
+        "amount": 1
+      }
     },
     {
       "id": "alchemist",
       "rank": 6,
       "name": "Alchemist",
+      "name_vi": "Nhà Giả Kim",
       "summary": "At the end of your turn, you get back all the gold you spent building districts this turn (but not gold spent for other reasons, e.g. Smithy or Tax Collector).",
+      "summary_vi": "Vào cuối lượt của bạn, bạn nhận lại toàn bộ vàng đã chi để xây công trình trong lượt này (không tính vàng chi cho lý do khác, ví dụ Lò Rèn hoặc Người Thu Thuế).",
       "timing": "endOfTurn",
       "usageLimit": "passive",
-      "notes": ["Effectively lets districts be built 'for free' as long as you could afford them in the first place."]
+      "notes": [
+        "Effectively lets districts be built 'for free' as long as you could afford them in the first place."
+      ]
     },
     {
       "id": "trader",
       "rank": 6,
       "name": "Trader",
+      "name_vi": "Lái Buôn",
       "summary": "Gain 1 gold per Trade district in your city. Trade districts you build this turn do not count toward your build limit.",
+      "summary_vi": "Nhận 1 vàng cho mỗi công trình Thương Mại trong thành phố của bạn. Các công trình Thương Mại bạn xây trong lượt này không tính vào giới hạn xây.",
       "timing": "anytime",
       "usageLimit": "passiveIncome",
       "incomeDistrictType": "Trade",
       "incomeResource": "gold",
-      "notes": ["Can build any number of Trade districts in addition to the normal 1-per-turn limit."]
+      "notes": [
+        "Can build any number of Trade districts in addition to the normal 1-per-turn limit."
+      ]
     },
     {
       "id": "architect",
       "rank": 7,
       "name": "Architect",
+      "name_vi": "Kiến Trúc Sư",
       "summary": "Gain 2 extra cards, regardless of which resource action you chose. Your build limit this turn is 3.",
+      "summary_vi": "Nhận thêm 2 thẻ, bất kể bạn chọn hành động tài nguyên nào. Giới hạn xây của bạn trong lượt này là 3.",
       "timing": "anytime",
       "usageLimit": "oncePerTurn",
-      "flatBonus": { "resource": "card", "amount": 2 },
+      "flatBonus": {
+        "resource": "card",
+        "amount": 2
+      },
       "buildLimitOverride": 3
     },
     {
       "id": "navigator",
       "rank": 7,
       "name": "Navigator",
+      "name_vi": "Nhà Hàng Hải",
       "summary": "Gain either 4 gold or 4 cards, regardless of which resource action you chose. You cannot build any districts this turn.",
+      "summary_vi": "Nhận 4 vàng hoặc 4 thẻ, bất kể bạn chọn hành động tài nguyên nào. Bạn không thể xây công trình nào trong lượt này.",
       "timing": "anytime",
       "usageLimit": "oncePerTurn",
-      "flatBonus": { "resource": "goldOrCardChoice", "amount": 4 },
+      "flatBonus": {
+        "resource": "goldOrCardChoice",
+        "amount": 4
+      },
       "buildLimitOverride": 0
     },
     {
       "id": "scholar",
       "rank": 7,
       "name": "Scholar",
+      "name_vi": "Học Giả",
       "summary": "Draw 7 cards from the deck, choose 1 to keep, and shuffle the other 6 back into the deck. Your build limit this turn is 2.",
+      "summary_vi": "Rút 7 thẻ từ bộ bài, chọn 1 để giữ lại, và xáo 6 thẻ còn lại trở vào bộ bài. Giới hạn xây của bạn trong lượt này là 2.",
       "timing": "anytime",
       "usageLimit": "oncePerTurn",
       "buildLimitOverride": 2
@@ -240,41 +354,70 @@
       "id": "warlord",
       "rank": 8,
       "name": "Warlord",
+      "name_vi": "Quân Phiệt",
       "summary": "Gain 1 gold per Military district in your city. You may destroy one district of your choice by paying 1 gold fewer than its build cost.",
+      "summary_vi": "Nhận 1 vàng cho mỗi công trình Quân Sự trong thành phố của bạn. Bạn có thể phá hủy một công trình bất kỳ bằng cách trả số vàng ít hơn giá xây 1 đơn vị.",
       "timing": "anytime",
       "usageLimit": "oncePerTurn",
       "incomeDistrictType": "Military",
       "incomeResource": "gold",
-      "targeting": { "type": "district", "restrictions": ["cannotTargetCompletedCity"] },
-      "notes": ["May target and destroy one's own districts.", "Destroyed districts go face-down to the bottom of the district deck."]
+      "targeting": {
+        "type": "district",
+        "restrictions": [
+          "cannotTargetCompletedCity"
+        ]
+      },
+      "notes": [
+        "May target and destroy one's own districts.",
+        "Destroyed districts go face-down to the bottom of the district deck."
+      ]
     },
     {
       "id": "diplomat",
       "rank": 8,
       "name": "Diplomat",
+      "name_vi": "Nhà Ngoại Giao",
       "summary": "Gain 1 gold per Military district in your city. You may exchange one district in another player's city for one district in your own city, paying the cost difference if theirs is pricier (no refund if yours is pricier).",
+      "summary_vi": "Nhận 1 vàng cho mỗi công trình Quân Sự trong thành phố của bạn. Bạn có thể đổi một công trình trong thành phố người khác với một công trình trong thành phố của bạn, trả phần chênh lệch nếu công trình của họ đắt hơn (không được hoàn tiền nếu công trình của bạn đắt hơn).",
       "timing": "anytime",
       "usageLimit": "oncePerTurn",
       "incomeDistrictType": "Military",
       "incomeResource": "gold",
-      "targeting": { "type": "districtExchange", "restrictions": ["cannotTargetCompletedCity", "cannotCreateDuplicateInEitherCity"] }
+      "targeting": {
+        "type": "districtExchange",
+        "restrictions": [
+          "cannotTargetCompletedCity",
+          "cannotCreateDuplicateInEitherCity"
+        ]
+      }
     },
     {
       "id": "marshal",
       "rank": 8,
       "name": "Marshal",
+      "name_vi": "Thống Chế",
       "summary": "Gain 1 gold per Military district in your city. You may seize one district costing 3 or less from another player's city by paying them gold equal to its build cost.",
+      "summary_vi": "Nhận 1 vàng cho mỗi công trình Quân Sự trong thành phố của bạn. Bạn có thể chiếm một công trình có giá 3 vàng hoặc thấp hơn từ thành phố người khác bằng cách trả cho họ số vàng bằng giá xây của công trình đó.",
       "timing": "anytime",
       "usageLimit": "oncePerTurn",
       "incomeDistrictType": "Military",
       "incomeResource": "gold",
-      "targeting": { "type": "district", "restrictions": ["maxCost3", "cannotTargetCompletedCity", "cannotCreateDuplicateInOwnCity"] }
+      "targeting": {
+        "type": "district",
+        "restrictions": [
+          "maxCost3",
+          "cannotTargetCompletedCity",
+          "cannotCreateDuplicateInOwnCity"
+        ]
+      }
     },
     {
       "id": "queen",
       "rank": 9,
       "name": "Queen",
+      "name_vi": "Hoàng Hậu",
       "summary": "If you are seated next to the player who revealed the rank-4 character this round, gain 3 gold (this still triggers at end-of-round reveal if that player was killed by the Assassin).",
+      "summary_vi": "Nếu bạn ngồi cạnh người đã lộ diện nhân vật hạng 4 trong vòng này, nhận 3 vàng (vẫn kích hoạt khi lộ diện vào cuối vòng nếu người đó bị Sát Thủ giết).",
       "timing": "anytime",
       "usageLimit": "passive",
       "minPlayers": 5,
@@ -284,16 +427,26 @@
       "id": "artist",
       "rank": 9,
       "name": "Artist",
+      "name_vi": "Nghệ Sĩ",
       "summary": "You may beautify up to 2 of your districts by assigning each 1 gold from your stash; a beautified district's cost (and end-game score) is permanently increased by 1. Each district can be beautified only once.",
+      "summary_vi": "Bạn có thể tô điểm tối đa 2 công trình của mình bằng cách trả 1 vàng từ kho cho mỗi công trình; giá (và điểm cuối trận) của công trình được tô điểm sẽ tăng thêm 1 vĩnh viễn. Mỗi công trình chỉ được tô điểm một lần.",
       "timing": "anytime",
       "usageLimit": "oncePerTurn",
-      "targeting": { "type": "ownDistrict", "restrictions": ["maxTwoPerUse", "onceEver"] }
+      "targeting": {
+        "type": "ownDistrict",
+        "restrictions": [
+          "maxTwoPerUse",
+          "onceEver"
+        ]
+      }
     },
     {
       "id": "tax_collector",
       "rank": 9,
       "name": "Tax Collector",
+      "name_vi": "Người Thu Thuế",
       "summary": "While in the game's cast, every player is charged 1 gold per district they build (placed on the Tax Collector's reminder card), whether or not the Tax Collector was chosen this round. You may collect all pooled gold into your stash at any time during your turn.",
+      "summary_vi": "Khi có trong bộ bài nhân vật của trận, mọi người chơi bị thu 1 vàng cho mỗi công trình họ xây (đặt lên thẻ nhắc của Người Thu Thuế), bất kể Người Thu Thuế có được chọn trong vòng này hay không. Bạn có thể thu toàn bộ vàng đã dồn vào kho của mình bất kỳ lúc nào trong lượt của bạn.",
       "timing": "anytime",
       "usageLimit": "passive",
       "notes": [

@@ -10,6 +10,8 @@
 #include "cli/InputHandler.hpp"
 #include "core/Game.hpp"
 #include "core/GameData.hpp"
+#include "core/Language.hpp"
+#include "i18n/Strings.hpp"
 #include "net/NetworkPlayerStrategy.hpp"
 #include "net/Socket.hpp"
 #include "net/Wire.hpp"
@@ -18,10 +20,27 @@ using namespace citadels;
 
 namespace {
 
-void printFinalScoresLocal(const core::Game& game) {
+core::GameData loadGameData(core::Language language) {
+    return core::GameData::loadFromDirectory(CITADELS_CONFIG_DIR, language);
+}
+
+// Asked before anything else, so it has to work without a Translator yet -
+// hence the plain bilingual text rather than a lookup.
+core::Language promptLanguage() {
+    std::cout << "========================================\n";
+    std::cout << "   CITADELS - REVISED / TAN BAN\n";
+    std::cout << "========================================\n\n";
+    std::cout << "Select language / Chon ngon ngu:\n";
+    std::cout << "  1. English\n";
+    std::cout << "  2. Tieng Viet\n";
+    int choice = cli::readMenuChoice("Choose / Chon: ", 1, 2);
+    return choice == 2 ? core::Language::Vietnamese : core::Language::English;
+}
+
+void printFinalScoresLocal(const core::Game& game, const i18n::Translator& t) {
     cli::clearScreen();
     std::cout << "========================================\n";
-    std::cout << "              FINAL SCORES\n";
+    std::cout << "              " << t.tr("FINAL SCORES") << "\n";
     std::cout << "========================================\n\n";
 
     auto scores = game.currentScores();
@@ -29,50 +48,51 @@ void printFinalScoresLocal(const core::Game& game) {
     for (std::size_t i = 0; i < scores.size(); ++i) {
         const auto& s = scores[i];
         std::cout << (i == winner ? "* " : "  ") << s.playerName << "\n";
-        std::cout << "    Base: " << s.baseScore << "  Diversity: " << s.diversityBonus
-                   << "  Completion: " << s.completionBonus << "  Unique: " << s.uniqueDistrictBonus
-                   << "  -> Total: " << s.total << "\n\n";
+        std::cout << "    " << t.tr("Base: ") << s.baseScore << t.tr("  Diversity: ") << s.diversityBonus
+                   << t.tr("  Completion: ") << s.completionBonus << t.tr("  Unique: ") << s.uniqueDistrictBonus
+                   << t.tr("  -> Total: ") << s.total << "\n\n";
     }
-    std::cout << "Congratulations, " << scores[winner].playerName << "!\n";
-}
-
-core::GameData loadGameData() {
-    return core::GameData::loadFromDirectory(CITADELS_CONFIG_DIR);
+    std::cout << t.tr("Congratulations, ") << scores[winner].playerName << t.tr("!") << "\n";
 }
 
 // A single shared keyboard: players take turns with the screen cleared and gated
 // between them so nobody sees another player's hand or secret character.
 int runHotseat() {
+    core::Language language = promptLanguage();
+    i18n::Translator translator(language, CITADELS_CONFIG_DIR);
+    cli::clearScreen();
+
     std::cout << "========================================\n";
-    std::cout << "        CITADELS - REVISED EDITION\n";
+    std::cout << "        " << translator.tr("CITADELS - REVISED") << "\n";
     std::cout << "========================================\n\n";
-    std::cout << "This is a local hotseat game: players take turns at the same\n";
-    std::cout << "keyboard, and the screen is cleared between turns so nobody\n";
-    std::cout << "sees another player's hand or secret character.\n\n";
+    std::cout << translator.tr(
+        "This is a local hotseat game: players take turns at the same\n"
+        "keyboard, and the screen is cleared between turns so nobody\n"
+        "sees another player's hand or secret character.\n\n");
 
     core::GameData data;
     try {
-        data = loadGameData();
+        data = loadGameData(language);
     } catch (const std::exception& e) {
         std::cerr << "Failed to load game data from " << CITADELS_CONFIG_DIR << ": " << e.what() << "\n";
         return 1;
     }
 
     int playerCount = cli::readMenuChoice(
-        "How many players? (" + std::to_string(data.rules.minPlayers) + "-" +
-            std::to_string(data.rules.maxPlayers) + "): ",
-        data.rules.minPlayers, data.rules.maxPlayers);
+        translator.tr("How many players? (") + std::to_string(data.rules.minPlayers) + translator.tr("-") +
+            std::to_string(data.rules.maxPlayers) + translator.tr("): "),
+        data.rules.minPlayers, data.rules.maxPlayers, translator);
 
     core::GameConfig config;
     config.characterCast = data.rules.defaultCharacterCast;
     config.uniqueDistrictCast = data.rules.defaultUniqueDistrictCast;
 
-    cli::HotseatSession session;
+    cli::HotseatSession session(translator);
     std::vector<std::unique_ptr<cli::ConsoleStrategy>> strategies;
     strategies.reserve(static_cast<std::size_t>(playerCount));
 
     for (int i = 0; i < playerCount; ++i) {
-        std::string name = cli::readLine("Player " + std::to_string(i + 1) + " name: ");
+        std::string name = cli::readLine(translator.tr("Player ") + std::to_string(i + 1) + translator.tr(" name: "));
         if (name.empty()) name = "Player " + std::to_string(i + 1);
 
         core::PlayerConfig pc;
@@ -80,7 +100,7 @@ int runHotseat() {
         pc.isHuman = true;
         config.players.push_back(pc);
 
-        strategies.push_back(std::make_unique<cli::ConsoleStrategy>(i, name, session, data.characters));
+        strategies.push_back(std::make_unique<cli::ConsoleStrategy>(i, name, session, data.characters, translator));
     }
 
     std::vector<core::IPlayerStrategy*> strategyPtrs;
@@ -99,18 +119,20 @@ int runHotseat() {
 
         cli::clearScreen();
         std::cout << "========================================\n";
-        std::cout << "  Round " << game->state().roundNumber << " complete.\n";
+        std::cout << "  " << translator.tr("Round ") << game->state().roundNumber << translator.tr(" complete.")
+                   << "\n";
         std::cout << "========================================\n\n";
         for (const auto& p : game->state().players) {
-            std::cout << "  " << p.name << " | Gold: " << p.gold << " | Districts: " << p.city.size() << "\n";
+            std::cout << "  " << p.name << translator.tr(" | Gold: ") << p.gold << translator.tr(" | Districts: ")
+                       << p.city.size() << "\n";
         }
         if (!game->isGameOver()) {
-            std::cout << "\nPress Enter to begin the next round...";
+            std::cout << "\n" << translator.tr("Press Enter to begin the next round...");
             std::cin.get();
         }
     }
 
-    printFinalScoresLocal(*game);
+    printFinalScoresLocal(*game, translator);
     return 0;
 }
 
@@ -158,10 +180,21 @@ void broadcastGameOver(std::vector<net::TcpConnection>& connections, const core:
 // turn-based: TurnManager only ever calls one IPlayerStrategy at a time, so the
 // server needs no concurrency beyond accepting connections one at a time up
 // front - see net/NetworkPlayerStrategy.hpp.
+//
+// The server's own console stays in English (it's an operator/log view, not a
+// player-facing one) - but the language picked here still decides which
+// language district/character *names* get baked into the shared game data that
+// every client receives over the wire, since those are set once when the
+// server builds the deck and aren't re-translated per client. Each client's own
+// CLI chrome and character summaries are independently localized in
+// runClient() regardless of what's picked here.
 int runServer(int port, int playerCount) {
+    core::Language language = promptLanguage();
+    cli::clearScreen();
+
     core::GameData data;
     try {
-        data = loadGameData();
+        data = loadGameData(language);
     } catch (const std::exception& e) {
         std::cerr << "Failed to load game data from " << CITADELS_CONFIG_DIR << ": " << e.what() << "\n";
         return 1;
@@ -251,24 +284,32 @@ int runServer(int port, int playerCount) {
 // The client is just a terminal for one remote player: it reuses the exact same
 // ConsoleStrategy that drives a local hotseat turn, except the GameView and
 // DecisionRequest it renders arrive over the network instead of straight from
-// the engine, and its answers go back the same way.
+// the engine, and its answers go back the same way. Its language choice is its
+// own - independent of the server's and of every other client's - since
+// character names/summaries are resolved from this client's own locally loaded
+// GameData, not from anything the server sends. Only district names (baked into
+// the wire payload by the server) stay in whatever language the server picked.
 int runClient(const std::string& host, int port) {
+    core::Language language = promptLanguage();
+    i18n::Translator translator(language, CITADELS_CONFIG_DIR);
+    cli::clearScreen();
+
     core::GameData data;
     try {
-        data = loadGameData();
+        data = loadGameData(language);
     } catch (const std::exception& e) {
         std::cerr << "Failed to load game data from " << CITADELS_CONFIG_DIR << ": " << e.what() << "\n";
         return 1;
     }
 
-    std::cout << "Connecting to " << host << ":" << port << "...\n";
+    std::cout << translator.tr("Connecting to ") << host << ":" << port << translator.tr("...") << "\n";
     auto conn = net::TcpConnection::connectTo(host, port);
     if (!conn) {
-        std::cerr << "Could not connect to " << host << ":" << port << ".\n";
+        std::cerr << translator.tr("Could not connect to ") << host << ":" << port << ".\n";
         return 1;
     }
 
-    std::string name = cli::readLine("Your name: ");
+    std::string name = cli::readLine(translator.tr("Your name: "));
     if (name.empty()) name = "Player";
 
     nlohmann::json joinMsg;
@@ -288,15 +329,16 @@ int runClient(const std::string& host, int port) {
     int playerId = welcome.value("playerId", 0);
     std::string confirmedName = welcome.value("playerName", name);
 
-    std::cout << "Connected as " << confirmedName << ". Waiting for the other players...\n";
+    std::cout << translator.tr("Connected as ") << confirmedName << translator.tr(". Waiting for the other players...")
+               << "\n";
 
-    cli::HotseatSession session(/* solo = */ true);
-    cli::ConsoleStrategy localUi(playerId, confirmedName, session, data.characters);
+    cli::HotseatSession session(translator, /* solo = */ true);
+    cli::ConsoleStrategy localUi(playerId, confirmedName, session, data.characters, translator);
 
     while (true) {
         auto line = conn->recvLine();
         if (!line) {
-            std::cout << "\nDisconnected from the server.\n";
+            std::cout << translator.tr("\nDisconnected from the server.\n");
             return 1;
         }
 
@@ -329,26 +371,29 @@ int runClient(const std::string& host, int port) {
         } else if (type == "roundComplete") {
             cli::clearScreen();
             std::cout << "========================================\n";
-            std::cout << "  Round " << msg.value("roundNumber", 0) << " complete.\n";
+            std::cout << "  " << translator.tr("Round ") << msg.value("roundNumber", 0) << translator.tr(" complete.")
+                       << "\n";
             std::cout << "========================================\n\n";
             for (const auto& p : msg.value("players", nlohmann::json::array())) {
-                std::cout << "  " << p.value("name", std::string()) << " | Gold: " << p.value("gold", 0)
-                          << " | Districts: " << p.value("districts", 0) << "\n";
+                std::cout << "  " << p.value("name", std::string()) << translator.tr(" | Gold: ")
+                          << p.value("gold", 0) << translator.tr(" | Districts: ") << p.value("districts", 0)
+                          << "\n";
             }
-            std::cout << "\nWaiting for the next round...\n";
+            std::cout << translator.tr("\nWaiting for the next round...\n");
         } else if (type == "gameOver") {
             cli::clearScreen();
             std::cout << "========================================\n";
-            std::cout << "              FINAL SCORES\n";
+            std::cout << "              " << translator.tr("FINAL SCORES") << "\n";
             std::cout << "========================================\n\n";
             for (const auto& s : msg.value("scores", nlohmann::json::array())) {
                 bool isWinner = s.value("isWinner", false);
                 std::cout << (isWinner ? "* " : "  ") << s.value("name", std::string()) << "\n";
-                std::cout << "    Base: " << s.value("base", 0) << "  Diversity: " << s.value("diversity", 0)
-                          << "  Completion: " << s.value("completion", 0) << "  Unique: " << s.value("unique", 0)
-                          << "  -> Total: " << s.value("total", 0) << "\n\n";
+                std::cout << "    " << translator.tr("Base: ") << s.value("base", 0) << translator.tr("  Diversity: ")
+                          << s.value("diversity", 0) << translator.tr("  Completion: ") << s.value("completion", 0)
+                          << translator.tr("  Unique: ") << s.value("unique", 0) << translator.tr("  -> Total: ")
+                          << s.value("total", 0) << "\n\n";
             }
-            std::cout << "Thanks for playing!\n";
+            std::cout << translator.tr("Thanks for playing!") << "\n";
             return 0;
         }
     }

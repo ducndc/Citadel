@@ -12,20 +12,39 @@ void clearScreen() {
     std::cout << "\033[2J\033[H" << std::flush;
 }
 
+namespace {
+
+bool readOneInt(const std::string& prompt, int& value) {
+    std::cout << prompt;
+    if (std::cin >> value) {
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        return true;
+    }
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    return false;
+}
+
+} // namespace
+
 int readMenuChoice(const std::string& prompt, int minValue, int maxValue) {
     while (true) {
-        std::cout << prompt;
         int value;
-        if (std::cin >> value) {
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            if (value >= minValue && value <= maxValue) {
-                return value;
-            }
-        } else {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        if (readOneInt(prompt, value) && value >= minValue && value <= maxValue) {
+            return value;
         }
         std::cout << "Please enter a number between " << minValue << " and " << maxValue << ".\n";
+    }
+}
+
+int readMenuChoice(const std::string& prompt, int minValue, int maxValue, const i18n::Translator& translator) {
+    while (true) {
+        int value;
+        if (readOneInt(prompt, value) && value >= minValue && value <= maxValue) {
+            return value;
+        }
+        std::cout << translator.tr("Please enter a number between ") << minValue << translator.tr(" and ")
+                   << maxValue << translator.tr(".") << "\n";
     }
 }
 
@@ -49,8 +68,8 @@ void HotseatSession::ensureActive(int playerId, const std::string& playerName) {
     }
     clearScreen();
     std::cout << "========================================\n";
-    std::cout << "  Pass the device to " << playerName << ".\n";
-    std::cout << "  Press Enter once only they can see the screen.\n";
+    std::cout << translator_.tr("  Pass the device to ") << playerName
+               << translator_.tr(".\n  Press Enter once only they can see the screen.\n");
     std::cout << "========================================\n";
     std::cin.get();
     clearScreen();
