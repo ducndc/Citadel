@@ -227,6 +227,9 @@
   .other-row .hand-amt { font-family: var(--font-mono); color: var(--ink-dim); font-size: 0.78rem; flex: none; }
   .other-row .gold-amt { font-family: var(--font-mono); color: var(--gold-bright); font-size: 0.82rem; flex: none; }
   .other-row .char-reveal { font-size: 0.74rem; color: var(--ink-dim); flex: none; }
+  .other-row .city-toggle { flex: none; margin-left: auto; }
+  .other-player-block { display: flex; flex-direction: column; gap: 6px; }
+  .other-city-grid { padding: 2px 4px 4px; }
 
   .log {
     display: flex; flex-direction: column-reverse; gap: 5px;
@@ -758,6 +761,8 @@
     "The table": { vi: "Bàn chơi" },
     "Ledger": { vi: "Nhật Ký" },
     "no districts yet": { vi: "chưa có công trình" },
+    "Show districts": { vi: "Xem công trình" },
+    "Hide districts": { vi: "Ẩn công trình" },
     "Your hand": { vi: "Bài trên tay" },
     "Your city": { vi: "Thành phố của bạn" },
     "Your turn — ": { vi: "Lượt của bạn — " },
@@ -1092,6 +1097,7 @@
   var rankTimer = null;   // auto-skip timer handle for the current rankIndex
   var profileCache = {};  // id -> {name, color}
   var showHelp = false;   // per-viewer UI toggle, not synced - same role as turn.magicianMode
+  var expandedCities = {}; // playerId -> true, which opponents' built districts are expanded
 
   // `hands` and `offers` are plain shared collections (no declared rule, so the
   // platform default read:"view"/write:"interact" applies - good enough hiding in
@@ -1367,7 +1373,7 @@
     var right = el("div", {});
     right.appendChild(el("div", { class: "scroll" }, [
       el("h2", {}, [tr("The table")]),
-      el("div", { class: "other-players" }, (state.players || []).filter(function (p) { return p.id !== myId; }).map(renderOtherRow))
+      el("div", { class: "other-players" }, (state.players || []).filter(function (p) { return p.id !== myId; }).map(renderOtherPlayerBlock))
     ]));
     right.appendChild(el("div", { class: "scroll" }, [
       el("h2", {}, [tr("Ledger")]),
@@ -1380,6 +1386,17 @@
     return frag;
   }
 
+  function renderOtherPlayerBlock(p) {
+    var wrap = el("div", { class: "other-player-block" });
+    wrap.appendChild(renderOtherRow(p));
+    if (expandedCities[p.id]) {
+      wrap.appendChild(el("div", { class: "city-grid other-city-grid" },
+        (p.city && p.city.length) ? p.city.map(function (d) { return districtCard(d, {}); }) : [el("span", { class: "note" }, [tr("no districts yet")])]
+      ));
+    }
+    return wrap;
+  }
+
   function renderOtherRow(p) {
     var dots = (p.city || []).map(function (d) {
       return el("span", { class: "dot", style: "background:" + DISTRICT_TYPES[d.type].color, title: d.name });
@@ -1389,6 +1406,7 @@
     var revealTag = lastReveal
       ? charName(CHAR_BY_ID[lastReveal.characterId]) + (lastReveal.killed ? " †" : lastReveal.robbed ? " (robbed)" : !lastReveal.completed ? " (playing…)" : "")
       : null;
+    var expanded = !!expandedCities[p.id];
     return el("div", { class: "other-row" }, [
       el("span", { class: "swatch", style: "background:" + seatColor(p.seat) }, [p.isAI ? "\u{1F916}" : initials(p.name)]),
       el("span", { class: "name" }, [esc(p.name)]),
@@ -1396,7 +1414,8 @@
       el("span", { class: "city-dots" }, dots.length ? dots : [el("span", { class: "note" }, [tr("no districts yet")])]),
       el("span", { class: "hand-amt" }, [(p.handSize == null ? "?" : p.handSize) + tr(" cards")]),
       revealTag ? el("span", { class: "char-reveal" }, [revealTag]) : null,
-      el("span", { class: "gold-amt" }, [p.gold + "g"])
+      el("span", { class: "gold-amt" }, [p.gold + "g"]),
+      el("button", { class: "btn small ghost city-toggle", onclick: function () { expandedCities[p.id] = !expandedCities[p.id]; render(); } }, [expanded ? tr("Hide districts") : tr("Show districts")])
     ]);
   }
 
