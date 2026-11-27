@@ -1,0 +1,1828 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citadels Night (Local)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  html { color-scheme: light dark; }
+  body { margin: 0; }
+  img { max-width: 100%; }
+
+  :root {
+    --ink: #efe4cc;
+    --ink-dim: #cdbd98;
+    --ground: #15110c;
+    --ground-raised: #1e1810;
+    --ground-card: #251e14;
+    --line: rgba(239, 228, 204, 0.14);
+    --line-strong: rgba(239, 228, 204, 0.26);
+    --gold: #cd9f3f;
+    --gold-bright: #e4bb5e;
+    --gold-ink: #2a1c06;
+    --danger: #c05c45;
+    --good: #5c9a63;
+
+    --noble: #d1a62c;
+    --religious: #4c84c4;
+    --trade: #52a05f;
+    --military: #b54d3f;
+    --unique: #9068b8;
+
+    --font-display: "Cinzel", "Iowan Old Style", serif;
+    --font-body: "Crimson Pro", "Iowan Old Style", Georgia, serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+
+  :root[data-theme="light"] {
+    --ink: #2a2015;
+    --ink-dim: #5b4d37;
+    --ground: #efe4cc;
+    --ground-raised: #f6eeda;
+    --ground-card: #fbf6ea;
+    --line: rgba(42, 32, 21, 0.14);
+    --line-strong: rgba(42, 32, 21, 0.26);
+    --gold: #9c6f1f;
+    --gold-bright: #7d5913;
+    --gold-ink: #fff7e6;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --ink: #2a2015;
+      --ink-dim: #5b4d37;
+      --ground: #efe4cc;
+      --ground-raised: #f6eeda;
+      --ground-card: #fbf6ea;
+      --line: rgba(42, 32, 21, 0.14);
+      --line-strong: rgba(42, 32, 21, 0.26);
+      --gold: #9c6f1f;
+      --gold-bright: #7d5913;
+      --gold-ink: #fff7e6;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  h1, h2, h3, .display {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+    font-weight: 600;
+    margin: 0;
+  }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  button { font-family: inherit; }
+  a { color: var(--gold-bright); }
+
+  .crown-bar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 18px;
+    padding: 10px 20px;
+    background: linear-gradient(180deg, var(--ground-raised), var(--ground));
+    border-bottom: 1px solid var(--line-strong);
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .crown-bar .wordmark {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+    color: var(--gold-bright);
+    white-space: nowrap;
+  }
+  .crown-bar .wordmark .crest { margin-right: 6px; }
+  .crown-bar .status-chips {
+    display: flex; gap: 8px; flex-wrap: wrap; flex: 1;
+    font-size: 0.8rem;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--ground-card);
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+  .chip strong { color: var(--ink); font-weight: 600; }
+  .chip.gold-chip { border-color: color-mix(in srgb, var(--gold) 55%, transparent); color: var(--gold-bright); }
+  .me-badge {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.82rem; color: var(--ink-dim);
+  }
+  .me-badge .swatch {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 0.65rem; color: #fff;
+    flex: none;
+  }
+  .lang-toggle { display: flex; gap: 3px; flex: none; }
+  .lang-toggle button {
+    padding: 5px 9px; font-size: 0.68rem; letter-spacing: 0.03em;
+    border-radius: 6px; border: 1px solid var(--line-strong);
+    background: var(--ground-card); color: var(--ink-dim); cursor: pointer;
+  }
+  .lang-toggle button.active { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+
+  main {
+    max-width: 1180px; margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+
+  .scene { animation: rise 420ms ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .scene { animation: none; } }
+
+  /* ---- Lobby ---- */
+  .lobby-hero {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    gap: 10px; padding: 36px 16px 30px;
+  }
+  .lobby-hero .crest-big { font-size: 2.6rem; }
+  .lobby-hero h1 { font-size: 2.2rem; color: var(--gold-bright); }
+  .lobby-hero p { max-width: 46ch; color: var(--ink-dim); font-size: 1.02rem; }
+
+  .roster {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px; margin: 20px 0;
+  }
+  .seat {
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--ground-card);
+    padding: 12px; display: flex; align-items: center; gap: 10px;
+  }
+  .seat .swatch {
+    width: 34px; height: 34px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); color: #fff; font-size: 0.95rem;
+  }
+  .seat .name { font-weight: 600; font-size: 0.92rem; }
+  .seat .tag { font-size: 0.72rem; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+  .seat.empty { border-style: dashed; color: var(--ink-dim); justify-content: center; font-size: 0.82rem; }
+
+  .btn {
+    font-family: var(--font-display); font-size: 0.82rem; letter-spacing: 0.04em;
+    padding: 11px 22px; border-radius: 8px; border: 1px solid var(--line-strong);
+    background: var(--ground-card); color: var(--ink); cursor: pointer;
+    transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+  .btn.primary:hover:not(:disabled) { background: var(--gold-bright); }
+  .btn.ghost { background: transparent; }
+  .btn.danger-line { border-color: color-mix(in srgb, var(--danger) 60%, transparent); color: var(--danger); background: transparent; }
+  .btn.small { padding: 7px 14px; font-size: 0.72rem; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  .note {
+    font-size: 0.82rem; color: var(--ink-dim); max-width: 60ch;
+  }
+  .note.warn { color: var(--danger); }
+
+  /* ---- Panels / scroll cards ---- */
+  .scroll {
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--ground-card);
+    padding: 18px 20px;
+  }
+  .scroll + .scroll { margin-top: 16px; }
+  .scroll h2 {
+    font-size: 0.95rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--gold-bright); margin-bottom: 12px;
+  }
+
+  /* ---- Table layout (draft + turns) ---- */
+  .table-layout {
+    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 860px) { .table-layout { grid-template-columns: 1fr; } }
+
+  .other-players { display: flex; flex-direction: column; gap: 8px; }
+  .other-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px;
+    background: var(--ground-raised);
+    flex-wrap: wrap;
+  }
+  .other-row .swatch {
+    width: 26px; height: 26px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); color: #fff; font-size: 0.7rem;
+  }
+  .other-row .name { font-weight: 600; font-size: 0.88rem; flex: none; }
+  .other-row .crown-icon { color: var(--gold-bright); font-size: 0.9rem; }
+  .other-row .city-dots { display: flex; gap: 3px; flex-wrap: wrap; flex: 1; min-width: 40px; }
+  .dot { width: 9px; height: 9px; border-radius: 2px; }
+  .other-row .hand-amt { font-family: var(--font-mono); color: var(--ink-dim); font-size: 0.78rem; flex: none; }
+  .other-row .gold-amt { font-family: var(--font-mono); color: var(--gold-bright); font-size: 0.82rem; flex: none; }
+  .other-row .char-reveal { font-size: 0.74rem; color: var(--ink-dim); flex: none; }
+
+  .log {
+    display: flex; flex-direction: column-reverse; gap: 5px;
+    max-height: 230px; overflow-y: auto; font-size: 0.82rem; color: var(--ink-dim);
+    padding-right: 4px;
+  }
+  .log .entry { border-bottom: 1px dotted var(--line); padding-bottom: 5px; }
+  .log .entry:last-child { border-bottom: none; }
+  .log .entry b { color: var(--ink); font-weight: 600; }
+
+  /* ---- District cards ---- */
+  .hand-grid, .city-grid {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .dcard {
+    width: 108px; min-height: 128px;
+    border-radius: 8px; border: 1px solid var(--line-strong);
+    background: var(--ground-raised);
+    padding: 8px 9px; display: flex; flex-direction: column; gap: 6px;
+    border-top: 5px solid var(--district-color, var(--ink-dim));
+    position: relative;
+  }
+  .dcard .dname { font-weight: 600; font-size: 0.8rem; line-height: 1.15; }
+  .dcard .dtype { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-dim); }
+  .dcard .dcost { margin-top: auto; font-family: var(--font-mono); font-size: 0.82rem; color: var(--gold-bright); }
+  .dcard .dbonus { font-size: 0.64rem; color: var(--ink-dim); font-style: italic; }
+  .dcard.buildable { cursor: pointer; }
+  .dcard.buildable:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .dcard.disabled { opacity: 0.4; }
+  .dcard.ghost { border-style: dashed; background: transparent; }
+  .mini-dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 4px; }
+
+  /* ---- Character cards (draft) ---- */
+  .char-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .ccard {
+    width: 150px; border-radius: 10px; border: 1px solid var(--line-strong);
+    background: var(--ground-raised); padding: 14px 12px; text-align: center;
+    cursor: pointer; transition: transform 160ms ease, border-color 160ms ease;
+  }
+  .ccard:hover { transform: translateY(-4px) rotate(-0.4deg); border-color: var(--gold); }
+  .ccard .rank { font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-dim); }
+  .ccard .cname { font-family: var(--font-display); font-size: 0.95rem; margin: 6px 0 8px; color: var(--gold-bright); }
+  .ccard .csummary { font-size: 0.72rem; color: var(--ink-dim); line-height: 1.3; }
+
+  .turn-banner {
+    border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+    background: color-mix(in srgb, var(--gold) 10%, var(--ground-card));
+    border-radius: 12px; padding: 16px 18px; margin-bottom: 16px;
+    animation: glow 2.4s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 0%, transparent); }
+    50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 12%, transparent); }
+  }
+  @media (prefers-reduced-motion: reduce) { .turn-banner { animation: none; } }
+
+  .action-grid { display: grid; gap: 12px; }
+  .target-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .target-btn {
+    padding: 7px 13px; border-radius: 7px; border: 1px solid var(--line-strong);
+    background: var(--ground-raised); color: var(--ink); cursor: pointer; font-size: 0.82rem;
+  }
+  .target-btn:hover { border-color: var(--gold); }
+
+  .flip-in { animation: flip 480ms cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes flip { from { transform: rotateY(90deg); opacity: 0; } to { transform: rotateY(0); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .flip-in { animation: none; } }
+
+  .score-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .score-table th, .score-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .score-table th { color: var(--ink-dim); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .score-table td.num { font-family: var(--font-mono); text-align: right; }
+  .score-table tr.winner td { color: var(--gold-bright); font-weight: 600; }
+  .score-table tr.winner td:first-child::before { content: "\1F451  "; }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.74rem; color: var(--ink-dim); margin-top: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+  .overlay-note {
+    text-align: center; padding: 60px 20px; color: var(--ink-dim);
+  }
+  .overlay-note .crest-big { font-size: 2.2rem; display: block; margin-bottom: 10px; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="overlay-note"><span class="crest-big">&#127984;</span>Raising the gates&hellip;</div>
+</div>
+<script src="shim.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ============================== i18n ============================== */
+
+  // English is the canonical/key form throughout, exactly like the companion C++
+  // CLI's config/strings.json: every call site passes its own English text to tr(),
+  // which looks it up verbatim - no parsing, no templates. A missing key (or `lang
+  // === "en"`) just returns the English text unchanged, so a partial translation
+  // never breaks the page. Persisted per-browser via localStorage since it's a
+  // personal display preference, not shared game state.
+  var LANG_KEY = "citadels_lang";
+  var lang = "en";
+  try { lang = localStorage.getItem(LANG_KEY) || "en"; } catch (e) {}
+  if (lang !== "en" && lang !== "vi") lang = "en";
+
+  function setLang(l) {
+    if (l === lang) return;
+    lang = l;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    render();
+  }
+  function tr(english) {
+    var entry = STR[english];
+    return (lang === "vi" && entry && entry.vi) || english;
+  }
+  function charName(c) { return (lang === "vi" && c.name_vi) || c.name; }
+  function charSummary(c) { return (lang === "vi" && c.summary_vi) || c.summary; }
+  // Only used when a fresh deck is built (game start) - whichever language the
+  // host has selected at that moment is what gets baked into every district card's
+  // `.name` for the rest of the game, the same way the companion LAN server bakes
+  // district names once. Character names don't have this limitation (see charName)
+  // because they're always looked up live by id, never stored as text.
+  function districtBaseName(def) { return (lang === "vi" && def.name_vi) || def.name; }
+
+  var STR = {
+    "This page needs the Claude database capability to coordinate a shared game. Open it inside claude.ai to play.": { vi: "Trang này cần quyền truy cập cơ sở dữ liệu của Claude để điều phối một trò chơi chung. Hãy mở trang trong claude.ai để chơi." },
+    "Sign in to claude.ai to take a seat at the table.": { vi: "Đăng nhập vào claude.ai để có một chỗ ngồi tại bàn chơi." },
+    "Raising the gates…": { vi: "Đang mở cổng thành…" },
+    "Gathering players": { vi: "Đang tập hợp người chơi" },
+    "Drafting characters": { vi: "Đang chọn nhân vật" },
+    "Playing": { vi: "Đang chơi" },
+    "Final tally": { vi: "Tổng kết" },
+    "Draft a secret character each round, raise your city, and out-build the table. 4–7 players. Share this link so everyone can take a seat — ask the host to set link sharing to “can edit” so every seat can actually play.": {
+      vi: "Mỗi vòng hãy bí mật chọn một nhân vật, xây thành phố của bạn, và xây nhiều hơn những người khác. 4–7 người chơi. Chia sẻ liên kết này để mọi người có thể tham gia — hãy nhờ chủ phòng đặt quyền chia sẻ liên kết thành “có thể chỉnh sửa” để mọi chỗ đều chơi được."
+    },
+    "District names are fixed in whichever language the host was using when the game started (they're shared data); character names and all the other text here follow your own choice above, independently.": {
+      vi: "Tên công trình được cố định theo ngôn ngữ chủ phòng đang dùng lúc bắt đầu trò chơi (vì đó là dữ liệu chung); tên nhân vật và mọi văn bản khác ở đây theo lựa chọn riêng của bạn ở trên, độc lập với chủ phòng."
+    },
+    "AI": { vi: "AI" },
+    "Host": { vi: "Chủ phòng" },
+    "Player": { vi: "Người chơi" },
+    "Open seat (needed)": { vi: "Chỗ trống (cần thêm)" },
+    "Open seat": { vi: "Chỗ trống" },
+    "Join the table": { vi: "Vào bàn chơi" },
+    "You're seated. Waiting for the host to start…": { vi: "Bạn đã có chỗ. Đang chờ chủ phòng bắt đầu…" },
+    "+ Add AI player": { vi: "+ Thêm người chơi AI" },
+    "Start game (": { vi: "Bắt đầu trò chơi (" },
+    "Table": { vi: "Bàn chơi" },
+    "Need at least ": { vi: "Cần ít nhất " },
+    " players before the host can start.": { vi: " người chơi trước khi chủ phòng có thể bắt đầu." },
+    "Honor system note: the UI never shows your hand or your in-progress draft offer to anyone else, but a technically-minded player could read them directly from the database if they went looking. Play among friends, not strangers.": {
+      vi: "Lưu ý về sự tin tưởng: giao diện không bao giờ hiện bài hoặc lượt chọn nhân vật đang chờ của bạn cho người khác, nhưng một người am hiểu kỹ thuật vẫn có thể đọc trực tiếp từ cơ sở dữ liệu nếu họ cố tình tìm. Hãy chơi cùng bạn bè, không phải người lạ."
+    },
+    "Leave game": { vi: "Rời khỏi trò chơi" },
+    "Leave the game? This will end the session for everyone.": { vi: "Rời khỏi trò chơi? Điều này sẽ kết thúc buổi chơi cho mọi người." },
+    "Game ended": { vi: "Trò chơi đã kết thúc" },
+    "has left the game. The session has ended.": { vi: "đã rời khỏi trò chơi. Buổi chơi đã kết thúc." },
+    "Return to lobby": { vi: "Về sảnh chờ" },
+    "Choose your secret character": { vi: "Chọn nhân vật bí mật của bạn" },
+    "Only you can see this. Pick one — it stays secret until that rank is called.": { vi: "Chỉ bạn thấy được điều này. Hãy chọn một — nó sẽ được giữ bí mật cho đến khi hạng đó được gọi." },
+    "RANK ": { vi: "HẠNG " },
+    "Drafting in secret": { vi: "Đang chọn nhân vật bí mật" },
+    " is choosing a character (": { vi: " đang chọn nhân vật (" },
+    " of ": { vi: " trong số " },
+    " picks). Everyone else's choice stays hidden until the round begins.": { vi: " lượt chọn). Lựa chọn của người khác vẫn được giữ kín cho đến khi vòng chơi bắt đầu." },
+    "Discarded face-up this round": { vi: "Bị loại công khai vòng này" },
+    "The table": { vi: "Bàn chơi" },
+    "Ledger": { vi: "Nhật Ký" },
+    "no districts yet": { vi: "chưa có công trình" },
+    "Your hand": { vi: "Bài trên tay" },
+    "Your city": { vi: "Thành phố của bạn" },
+    "Your turn — ": { vi: "Lượt của bạn — " },
+    "Ability resolved.": { vi: "Năng lực đã được giải quyết." },
+    "Collect ": { vi: "Nhận " },
+    " gold": { vi: " vàng" },
+    "Draw ": { vi: "Rút " },
+    " cards, keep 1": { vi: " thẻ, giữ 1" },
+    "Build from your hand below (up to ": { vi: "Xây từ bài trên tay dưới đây (tối đa " },
+    " this turn), then end your turn.": { vi: " lượt này), sau đó kết thúc lượt." },
+    "End turn": { vi: "Kết thúc lượt" },
+    "Resolving…": { vi: "Đang xử lý…" },
+    "Name a character to kill:": { vi: "Chọn một nhân vật để giết:" },
+    "Name a character to rob:": { vi: "Chọn một nhân vật để cướp:" },
+    "Skip ability": { vi: "Bỏ qua năng lực" },
+    "Destroy a district elsewhere (optional):": { vi: "Phá hủy một công trình ở nơi khác (không bắt buộc):" },
+    "No eligible targets right now.": { vi: "Hiện không có mục tiêu hợp lệ." },
+    "Skip": { vi: "Bỏ qua" },
+    "Player|Base|Diversity|Completion|Unique|Total": { vi: "Người chơi|Cơ bản|Đa dạng|Hoàn thành|Đặc biệt|Tổng" },
+    "Diversity +": { vi: "Đa dạng +" },
+    " needs one each of Noble/Religious/Trade/Military. Completion is +": { vi: " cần mỗi loại Quý Tộc/Tôn Giáo/Thương Mại/Quân Sự. Hoàn thành là +" },
+    " to whoever finished first, +": { vi: " cho người hoàn thành đầu tiên, +" },
+    " to anyone else who also reached ": { vi: " cho những người khác cũng đạt " },
+    " districts. Dragon Gate, Imperial Treasury and Wishing Well score their printed bonus; other unique districts are scored at face value only — their special powers aren't wired up yet.": {
+      vi: " công trình. Cổng Rồng, Ngân Khố Hoàng Gia và Giếng Ước tính điểm thưởng đã ghi; các công trình đặc biệt khác chỉ tính theo giá trị gốc — năng lực đặc biệt của chúng chưa được triển khai."
+    },
+    "Play again": { vi: "Chơi lại" },
+    "Swap hands with:": { vi: "Đổi bài với:" },
+    "Click cards to discard, then confirm:": { vi: "Nhấn vào các thẻ để bỏ, sau đó xác nhận:" },
+    "Confirm discard": { vi: "Xác nhận bỏ bài" },
+    "Swap hand with a player": { vi: "Đổi bài với một người chơi" },
+    "Discard & redraw": { vi: "Bỏ bài & rút lại" },
+    "Keep one of these two:": { vi: "Giữ một trong hai thẻ này:" },
+    "someone": { vi: "ai đó" },
+    "you": { vi: "bạn" },
+    "Someone": { vi: "Ai đó" },
+    "A player": { vi: "Một người chơi" },
+    "is playing the ": { vi: "đang chơi " },
+    "Calling the ": { vi: "Đang gọi " },
+    "next character": { vi: "nhân vật tiếp theo" },
+    " cards": { vi: " thẻ" },
+    "+2 points at game end.": { vi: "+2 điểm khi kết thúc trò chơi." },
+    "+1 point per gold you hold at game end.": { vi: "+1 điểm cho mỗi vàng bạn giữ khi kết thúc trò chơi." },
+    "+1 point per unique district you own, itself included.": { vi: "+1 điểm cho mỗi công trình đặc biệt bạn sở hữu, kể cả chính nó." },
+    " | Hand: ": { vi: " | Bài: " }
+  };
+
+  /* ============================== Game data ============================== */
+
+  var CHARACTERS = [
+    { id: "assassin",  rank: 1, name: "Assassin",  name_vi: "Sát Thủ",      summary: "Name a character to kill. They lose their entire turn.", summary_vi: "Chỉ đích danh một nhân vật để giết. Họ mất toàn bộ lượt chơi." },
+    { id: "thief",     rank: 2, name: "Thief",     name_vi: "Trộm",         summary: "Name a character (not the Assassin) to rob. You steal all their gold the instant they are revealed.", summary_vi: "Chỉ đích danh một nhân vật (không phải Sát Thủ) để cướp. Bạn lấy hết vàng của họ ngay khi họ lộ diện." },
+    { id: "magician",  rank: 3, name: "Magician",  name_vi: "Pháp Sư",      summary: "Swap your whole hand with another player's, or discard any cards to draw replacements.", summary_vi: "Đổi toàn bộ bài của bạn với người khác, hoặc bỏ bài để rút bài mới." },
+    { id: "king",      rank: 4, name: "King",      name_vi: "Vua",          summary: "Gain 1 gold per Noble district you own. Take the crown.", summary_vi: "Nhận 1 vàng cho mỗi công trình Quý Tộc bạn có. Nhận vương miện." },
+    { id: "bishop",    rank: 5, name: "Bishop",    name_vi: "Giám Mục",     summary: "Gain 1 gold per Religious district you own. Protected from the Warlord this round.", summary_vi: "Nhận 1 vàng cho mỗi công trình Tôn Giáo bạn có. Được bảo vệ khỏi Quân Phiệt vòng này." },
+    { id: "merchant",  rank: 6, name: "Merchant",  name_vi: "Thương Gia",   summary: "Gain 1 gold per Trade district you own, plus 1 flat bonus gold.", summary_vi: "Nhận 1 vàng cho mỗi công trình Thương Mại bạn có, cộng thêm 1 vàng thưởng." },
+    { id: "architect", rank: 7, name: "Architect", name_vi: "Kiến Trúc Sư", summary: "Draw 2 extra cards now. You may build up to 3 districts this turn.", summary_vi: "Rút ngay 2 thẻ. Bạn có thể xây tối đa 3 công trình lượt này." },
+    { id: "warlord",   rank: 8, name: "Warlord",   name_vi: "Quân Phiệt",  summary: "Gain 1 gold per Military district you own. You may destroy one eligible district elsewhere, paying its cost minus 1 gold.", summary_vi: "Nhận 1 vàng cho mỗi công trình Quân Sự bạn có. Bạn có thể phá hủy một công trình hợp lệ ở nơi khác, trả giá xây trừ 1 vàng." }
+  ];
+  var CHAR_BY_ID = {};
+  CHARACTERS.forEach(function (c) { CHAR_BY_ID[c.id] = c; });
+
+  var SELECTION_TABLE = {
+    4: { faceUp: 2, faceDown: 1 },
+    5: { faceUp: 1, faceDown: 1 },
+    6: { faceUp: 0, faceDown: 1 },
+    7: { faceUp: 0, faceDown: 1 }
+  };
+
+  var DISTRICT_TYPES = {
+    noble:     { label: "Noble",     label_vi: "Quý Tộc",    color: "var(--noble)" },
+    religious: { label: "Religious", label_vi: "Tôn Giáo",   color: "var(--religious)" },
+    trade:     { label: "Trade",     label_vi: "Thương Mại", color: "var(--trade)" },
+    military:  { label: "Military",  label_vi: "Quân Sự",   color: "var(--military)" },
+    unique:    { label: "Unique",    label_vi: "Đặc Biệt",   color: "var(--unique)" }
+  };
+  function districtTypeLabel(type) {
+    var def = DISTRICT_TYPES[type];
+    return (lang === "vi" && def.label_vi) || def.label;
+  }
+
+  var BASIC_DISTRICTS = [
+    { name: "Manor",        name_vi: "Trang Viên",         type: "noble",     cost: 3, count: 5 },
+    { name: "Castle",       name_vi: "Thành Lũy",          type: "noble",     cost: 4, count: 4 },
+    { name: "Palace",       name_vi: "Cung Điện",          type: "noble",     cost: 5, count: 3 },
+    { name: "Temple",       name_vi: "Đền Thờ",            type: "religious", cost: 1, count: 3 },
+    { name: "Church",       name_vi: "Nhà Thờ",            type: "religious", cost: 2, count: 3 },
+    { name: "Monastery",    name_vi: "Tu Viện",            type: "religious", cost: 3, count: 3 },
+    { name: "Cathedral",    name_vi: "Đại Giáo Đường",     type: "religious", cost: 5, count: 2 },
+    { name: "Tavern",       name_vi: "Quán Rượu",          type: "trade",     cost: 1, count: 5 },
+    { name: "Market",       name_vi: "Chợ",                type: "trade",     cost: 2, count: 4 },
+    { name: "Trading Post", name_vi: "Trạm Giao Thương",   type: "trade",     cost: 2, count: 3 },
+    { name: "Docks",        name_vi: "Bến Tàu",            type: "trade",     cost: 3, count: 3 },
+    { name: "Harbor",       name_vi: "Cảng",               type: "trade",     cost: 4, count: 3 },
+    { name: "Town Hall",    name_vi: "Tòa Thị Chính",      type: "trade",     cost: 5, count: 2 },
+    { name: "Watchtower",   name_vi: "Tháp Canh",          type: "military",  cost: 1, count: 3 },
+    { name: "Prison",       name_vi: "Nhà Tù",             type: "military",  cost: 2, count: 3 },
+    { name: "Barracks",     name_vi: "Trại Lính",          type: "military",  cost: 3, count: 3 },
+    { name: "Fortress",     name_vi: "Pháo Đài",           type: "military",  cost: 5, count: 2 }
+  ];
+
+  // The 14-unique-district "first game" cast. Only three carry an implemented
+  // effect (all end-game scoring bonuses); the rest are plain purple districts
+  // for now - see the in-app note on the scoring screen.
+  var UNIQUE_DISTRICTS = [
+    { id: "dragon_gate",       name: "Dragon Gate",       name_vi: "Cổng Rồng",            cost: 6, bonus: "flat2",      bonusText: "+2 points at game end." },
+    { id: "imperial_treasury", name: "Imperial Treasury", name_vi: "Ngân Khố Hoàng Gia",   cost: 5, bonus: "goldStash",  bonusText: "+1 point per gold you hold at game end." },
+    { id: "wishing_well",      name: "Wishing Well",      name_vi: "Giếng Ước",            cost: 5, bonus: "perUnique",  bonusText: "+1 point per unique district you own, itself included." },
+    { id: "factory",          name: "Factory",           name_vi: "Nhà Máy",              cost: 5 },
+    { id: "haunted_quarter",  name: "Haunted Quarter",   name_vi: "Khu Phố Ma",           cost: 2 },
+    { id: "keep",             name: "Keep",               name_vi: "Tháp Chủ",            cost: 3 },
+    { id: "laboratory",       name: "Laboratory",        name_vi: "Phòng Thí Nghiệm",     cost: 6 },
+    { id: "library",          name: "Library",            name_vi: "Thư Viện",            cost: 6 },
+    { id: "map_room",         name: "Map Room",          name_vi: "Phòng Bản Đồ",         cost: 3 },
+    { id: "quarry",           name: "Quarry",             name_vi: "Mỏ Đá",               cost: 5 },
+    { id: "school_of_magic",  name: "School of Magic",   name_vi: "Học Viện Pháp Thuật",  cost: 6 },
+    { id: "smithy",           name: "Smithy",             name_vi: "Lò Rèn",              cost: 6 },
+    { id: "statue",           name: "Statue",             name_vi: "Tượng Đá",            cost: 3 },
+    { id: "thieves_den",      name: "Thieves' Den",      name_vi: "Hang Trộm",            cost: 6 }
+  ];
+
+  var RULES = {
+    minPlayers: 4,
+    maxPlayers: 7,
+    startingGold: 2,
+    startingHandSize: 4,
+    goldAction: 2,
+    drawCount: 2,
+    buildLimit: 1,
+    completionSize: 7,
+    diversityBonus: 3,
+    completionBonusFirst: 4,
+    completionBonusOther: 2,
+    callOrder: [1, 2, 3, 4, 5, 6, 7, 8]
+  };
+
+  var SEAT_COLORS = ["#a8463a", "#3f6fb3", "#4b8f5a", "#9068b8", "#c1892f", "#4a9aa0", "#b05a8c"];
+  var AI_NAMES = ["Cardinal Vex", "Lady Ashgrove", "Baron Thorne", "Magistra Elwin", "Sir Dunmore", "Widow Hale"];
+
+  /* ============================== Small helpers ============================== */
+
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function freshUid(prefix) {
+    return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+  function freshAiId() { return freshUid("ai"); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    for (var k in (attrs || {})) {
+      if (k === "class") node.className = attrs[k];
+      else if (k === "html") node.innerHTML = attrs[k];
+      else if (k.indexOf("on") === 0 && typeof attrs[k] === "function") node.addEventListener(k.slice(2), attrs[k]);
+      // setAttribute coerces its value to a string, so passing null/undefined
+      // (the common "disabled: condition ? 'disabled' : null" pattern below)
+      // would otherwise set disabled="null" - present, and HTML boolean
+      // attributes disable on presence alone regardless of value. Skipping the
+      // call entirely for a null/undefined value is what actually omits it.
+      else if (attrs[k] !== null && attrs[k] !== undefined) node.setAttribute(k, attrs[k]);
+    }
+    (children || []).forEach(function (c) {
+      if (c == null) return;
+      node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return node;
+  }
+  function seatColor(seatIndex) { return SEAT_COLORS[seatIndex % SEAT_COLORS.length]; }
+  function initials(name) {
+    var parts = (name || "?").trim().split(/\s+/);
+    return ((parts[0] || "?")[0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+  }
+  function appendLog(log, line) {
+    var next = (log || []).concat([line]);
+    if (next.length > 40) next = next.slice(next.length - 40);
+    return next;
+  }
+  function buildFreshDeck() {
+    var cards = [];
+    BASIC_DISTRICTS.forEach(function (d) {
+      for (var i = 0; i < d.count; i++) {
+        cards.push({ uid: freshUid("d"), name: districtBaseName(d), type: d.type, cost: d.cost, isUnique: false });
+      }
+    });
+    UNIQUE_DISTRICTS.forEach(function (d) {
+      cards.push({ uid: freshUid("u"), name: districtBaseName(d), type: "unique", cost: d.cost, isUnique: true, uniqueId: d.id, bonus: d.bonus || null });
+    });
+    return shuffled(cards);
+  }
+  function uniqueDefOf(card) {
+    if (!card.isUnique) return null;
+    for (var i = 0; i < UNIQUE_DISTRICTS.length; i++) if (UNIQUE_DISTRICTS[i].id === card.uniqueId) return UNIQUE_DISTRICTS[i];
+    return null;
+  }
+  function cityHasName(city, name) { return (city || []).some(function (d) { return d.name === name; }); }
+  function cityCountByType(city, type) { return (city || []).filter(function (d) { return d.type === type; }).length; }
+  function cityCompletionCount(city) { return (city || []).length; }
+
+  /* ============================== App bootstrap ============================== */
+
+  var app = document.getElementById("app");
+  var db = null, user = null, myId = null, myProfile = { name: "", avatarUrl: "", color: "#8a7a5c" };
+  var state = null;       // latest game/state snapshot data
+  var myHand = null;      // latest hands/<myId> snapshot data
+  var mySecret = null;    // latest secrets/<myId> snapshot data
+  var myOffer = null;     // latest offers/<myId> snapshot data
+  var busy = false;       // guards against double-submits while a write is in flight
+  var rankTimer = null;   // auto-skip timer handle for the current rankIndex
+  var profileCache = {};  // id -> {name, color}
+
+  // `hands` and `offers` are plain shared collections (no declared rule, so the
+  // platform default read:"view"/write:"interact" applies - good enough hiding in
+  // practice since the UI never shows another seat's hand or in-flight draft offer,
+  // though a technically-minded player could read them directly; see the note in
+  // the lobby). `secrets/<id>` instead uses the platform's own hard-enforced private
+  // prefix `data/users/<id>/` - nobody but that viewer can ever read or write it,
+  // and it never needs a cross-player write (unlike hands/offers, which do, for the
+  // Magician's swap and for handing the next drafter their offer - the platform
+  // rejects any rule that both hides a path from other interact-level viewers *and*
+  // lets them write it, so true per-player hiding isn't available for those two).
+  function stateRef() { return db.doc("game/state"); }
+  function handRef(id) { return db.collection("hands").doc(id); }
+  // An AI seat has no real signed-in owner, so it can't use the platform's private
+  // data/users/<id>/ prefix (writes there are hard-tied to the actual calling
+  // viewer's own id) - its secret lives in the same open "secrets" collection as
+  // offers/hands instead, same honor-system caveat as those.
+  function secretRef(id) { return id.indexOf("ai_") === 0 ? db.collection("secrets").doc(id) : db.doc("data/users/" + id + "/secret"); }
+  function offerRef(id) { return db.collection("offers").doc(id); }
+  function aiLockRef() { return db.doc("locks/ai_turn"); }
+
+  function render() {
+    app.innerHTML = "";
+    if (!db) {
+      app.appendChild(el("div", { class: "overlay-note" }, [
+        el("span", { class: "crest-big", html: "&#127984;" }),
+        el("div", {}, [tr("This page needs the Claude database capability to coordinate a shared game. Open it inside claude.ai to play.")])
+      ]));
+      return;
+    }
+    if (!myId) {
+      app.appendChild(el("div", { class: "overlay-note" }, [
+        el("span", { class: "crest-big", html: "&#128274;" }),
+        el("div", {}, [tr("Sign in to claude.ai to take a seat at the table.")])
+      ]));
+      return;
+    }
+    if (!state) {
+      app.appendChild(el("div", { class: "overlay-note" }, [
+        el("span", { class: "crest-big", html: "&#127984;" }),
+        el("div", {}, [tr("Raising the gates…")])
+      ]));
+      return;
+    }
+
+    app.appendChild(renderCrownBar());
+    var main = el("main", {});
+    if (state.phase === "lobby") main.appendChild(renderLobby());
+    else if (state.phase === "draft") main.appendChild(renderDraft());
+    else if (state.phase === "turns") main.appendChild(renderTurns());
+    else if (state.phase === "scoring") main.appendChild(renderScoring());
+    else if (state.phase === "ended") main.appendChild(renderEnded());
+    app.appendChild(main);
+  }
+
+  /* ============================== Crown bar ============================== */
+
+  function renderCrownBar() {
+    var chips = [];
+    chips.push(el("span", { class: "chip" }, ["Round ", el("strong", { class: "mono" }, [String(state.round || 0)])]));
+    var phaseLabel = { lobby: tr("Gathering players"), draft: tr("Drafting characters"), turns: tr("Playing"), scoring: tr("Final tally"), ended: tr("Game ended") }[state.phase] || state.phase;
+    chips.push(el("span", { class: "chip" }, [phaseLabel]));
+    if (state.crownHolderId) {
+      var crownName = profileCache[state.crownHolderId] ? profileCache[state.crownHolderId].name : "…";
+      chips.push(el("span", { class: "chip gold-chip" }, ["♚ ", el("strong", {}, [crownName || tr("someone")])]));
+    }
+    if (state.phase === "turns" && !state.selectionActive) {
+      var rank = RULES.callOrder[state.rankIndex];
+      var charOfRank = CHARACTERS.filter(function (c) { return c.rank === rank; })[0];
+      if (charOfRank) chips.push(el("span", { class: "chip" }, ["Calling: ", el("strong", {}, [charName(charOfRank)])]));
+    }
+
+    var me = (state.players || []).filter(function (p) { return p.id === myId; })[0];
+    var meBadge = el("div", { class: "me-badge" }, [
+      el("span", { class: "swatch", style: "background:" + (me ? seatColor(me.seat) : myProfile.color) }, [initials(myProfile.name)]),
+      el("span", {}, [myProfile.name || tr("you")]),
+      me ? el("span", { class: "mono", style: "color:var(--gold-bright)" }, [" • " + me.gold + "g"]) : null
+    ]);
+
+    var langToggle = el("div", { class: "lang-toggle" }, [
+      el("button", { class: lang === "en" ? "active" : "", onclick: function () { setLang("en"); } }, ["EN"]),
+      el("button", { class: lang === "vi" ? "active" : "", onclick: function () { setLang("vi"); } }, ["VI"])
+    ]);
+
+    var rowChildren = [
+      el("div", { class: "wordmark" }, [el("span", { class: "crest" }, ["\u{1F3F0}"]), "CITADELS NIGHT"]),
+      el("div", { class: "status-chips" }, chips),
+      langToggle,
+      meBadge
+    ];
+    if (me && ["lobby", "draft", "turns"].indexOf(state.phase) !== -1) {
+      rowChildren.push(el("button", { class: "btn small danger-line", onclick: leaveGame }, [tr("Leave game")]));
+    }
+    return el("div", { class: "crown-bar" }, rowChildren);
+  }
+
+  /* ============================== Lobby ============================== */
+
+  function renderLobby() {
+    var frag = el("div", { class: "scene" });
+    frag.appendChild(el("div", { class: "lobby-hero" }, [
+      el("span", { class: "crest-big" }, ["\u{1F3F0}"]),
+      el("h1", {}, ["Citadels Night"]),
+      el("p", {}, [tr("Draft a secret character each round, raise your city, and out-build the table. 4–7 players. Share this link so everyone can take a seat — ask the host to set link sharing to “can edit” so every seat can actually play.")])
+    ]));
+
+    var players = state.players || [];
+    var iAmIn = players.some(function (p) { return p.id === myId; });
+
+    var seats = el("div", { class: "roster" });
+    players.forEach(function (p) {
+      var tag = p.isAI ? tr("AI") : p.id === state.hostId ? tr("Host") : tr("Player");
+      seats.appendChild(el("div", { class: "seat" }, [
+        el("span", { class: "swatch", style: "background:" + seatColor(p.seat) }, [p.isAI ? "\u{1F916}" : initials(p.name)]),
+        el("div", {}, [
+          el("div", { class: "name" }, [esc(p.name)]),
+          el("div", { class: "tag" }, [tag])
+        ]),
+        p.isAI && myId === state.hostId ? el("button", { class: "btn small ghost", style: "margin-left:auto", onclick: function () { removeAiPlayer(p.id); } }, ["✕"]) : null
+      ]));
+    });
+    for (var i = players.length; i < RULES.maxPlayers; i++) {
+      seats.appendChild(el("div", { class: "seat empty" }, [i < RULES.minPlayers ? tr("Open seat (needed)") : tr("Open seat")]));
+    }
+    frag.appendChild(seats);
+
+    var actions = el("div", { class: "btn-row" });
+    if (!iAmIn) {
+      actions.appendChild(el("button", { class: "btn primary", disabled: players.length >= RULES.maxPlayers ? "disabled" : null, onclick: joinGame }, [tr("Join the table")]));
+    } else {
+      actions.appendChild(el("span", { class: "note" }, [tr("You're seated. Waiting for the host to start…")]));
+    }
+    if (myId === state.hostId) {
+      var canStart = players.length >= RULES.minPlayers && players.length <= RULES.maxPlayers;
+      actions.appendChild(el("button", {
+        class: "btn", disabled: players.length >= RULES.maxPlayers ? "disabled" : null, onclick: addAiPlayer
+      }, [tr("+ Add AI player")]));
+      actions.appendChild(el("button", {
+        class: "btn primary", disabled: canStart ? null : "disabled", onclick: startGame
+      }, [tr("Start game (") + players.length + "/" + RULES.maxPlayers + ")"]));
+    }
+    frag.appendChild(el("div", { class: "scroll" }, [
+      el("h2", {}, [tr("Table")]),
+      actions,
+      players.length < RULES.minPlayers ? el("p", { class: "note" }, [tr("Need at least ") + RULES.minPlayers + tr(" players before the host can start.")]) : null,
+      el("p", { class: "note" }, [tr("Honor system note: the UI never shows your hand or your in-progress draft offer to anyone else, but a technically-minded player could read them directly from the database if they went looking. Play among friends, not strangers.")]),
+      el("p", { class: "note" }, [tr("District names are fixed in whichever language the host was using when the game started (they're shared data); character names and all the other text here follow your own choice above, independently.")])
+    ]));
+
+    return frag;
+  }
+
+  /* ============================== Draft ============================== */
+
+  function renderDraft() {
+    var frag = el("div", { class: "scene" });
+    var myTurn = state.pickOrderIds && state.pickOrderIds[state.pickCursor] === myId;
+
+    if (myTurn && myOffer && myOffer.round === state.round) {
+      frag.appendChild(el("div", { class: "scroll" }, [
+        el("h2", {}, [tr("Choose your secret character")]),
+        el("p", { class: "note" }, [tr("Only you can see this. Pick one — it stays secret until that rank is called.")]),
+        el("div", { class: "char-grid" }, myOffer.pool.map(function (cid) {
+          var c = CHAR_BY_ID[cid];
+          return el("div", { class: "ccard flip-in", onclick: function () { pickCharacter(cid); } }, [
+            el("div", { class: "rank" }, [tr("RANK ") + c.rank]),
+            el("div", { class: "cname" }, [charName(c)]),
+            el("div", { class: "csummary" }, [charSummary(c)])
+          ]);
+        }))
+      ]));
+    } else {
+      var pickerId = state.pickOrderIds[state.pickCursor];
+      var pickerName = (profileCache[pickerId] && profileCache[pickerId].name) || tr("someone");
+      frag.appendChild(el("div", { class: "scroll" }, [
+        el("h2", {}, [tr("Drafting in secret")]),
+        el("p", { class: "note" }, [el("strong", {}, [esc(pickerName)]), tr(" is choosing a character (") + (state.pickCursor + 1) + tr(" of ") + state.pickOrderIds.length + tr(" picks). Everyone else's choice stays hidden until the round begins.")])
+      ]));
+    }
+
+    if (state.discardFaceUp && state.discardFaceUp.length) {
+      frag.appendChild(el("div", { class: "scroll" }, [
+        el("h2", {}, [tr("Discarded face-up this round")]),
+        el("div", { class: "btn-row" }, state.discardFaceUp.map(function (cid) {
+          return el("span", { class: "chip" }, [charName(CHAR_BY_ID[cid])]);
+        }))
+      ]));
+    }
+    return frag;
+  }
+
+  /* ============================== Turns ============================== */
+
+  function renderTurns() {
+    var frag = el("div", { class: "scene" });
+    var myPlayer = (state.players || []).filter(function (p) { return p.id === myId; })[0];
+    var currentRank = RULES.callOrder[state.rankIndex];
+    // "Mine, and done" is the only thing that should hide my own panel - an entry
+    // that merely exists (reveal already written) but isn't completed yet is still
+    // my active turn, just mid-ability/build.
+    var myTurnDone = (state.revealedThisRound || []).some(function (r) { return r.playerId === myId && r.rank === currentRank && r.completed; });
+    var isMyTurnToReveal = mySecret && mySecret.round === state.round && CHAR_BY_ID[mySecret.characterId].rank === currentRank && !myTurnDone;
+
+    if (isMyTurnToReveal) {
+      frag.appendChild(renderMyTurnPanel(myPlayer));
+    } else {
+      var activeEntry = (state.revealedThisRound || []).filter(function (r) { return r.rank === currentRank && !r.completed; })[0];
+      var rankCharacter = CHARACTERS.filter(function (c) { return c.rank === currentRank; })[0];
+      var label = activeEntry
+        ? ((profileCache[activeEntry.playerId] && profileCache[activeEntry.playerId].name) || tr("Someone")) + " " + tr("is playing the ") + charName(CHAR_BY_ID[activeEntry.characterId]) + "…"
+        : tr("Calling the ") + (rankCharacter ? charName(rankCharacter) : tr("next character")) + "…";
+      frag.appendChild(el("div", { class: "scroll" }, [el("p", { class: "note" }, [label])]));
+    }
+
+    var layout = el("div", { class: "table-layout" });
+    layout.appendChild(renderMyBoard(myPlayer));
+
+    var right = el("div", {});
+    right.appendChild(el("div", { class: "scroll" }, [
+      el("h2", {}, [tr("The table")]),
+      el("div", { class: "other-players" }, (state.players || []).filter(function (p) { return p.id !== myId; }).map(renderOtherRow))
+    ]));
+    right.appendChild(el("div", { class: "scroll" }, [
+      el("h2", {}, [tr("Ledger")]),
+      el("div", { class: "log" }, (state.log || []).slice().reverse().map(function (line) {
+        return el("div", { class: "entry", html: line });
+      }))
+    ]));
+    layout.appendChild(right);
+    frag.appendChild(layout);
+    return frag;
+  }
+
+  function renderOtherRow(p) {
+    var dots = (p.city || []).map(function (d) {
+      return el("span", { class: "dot", style: "background:" + DISTRICT_TYPES[d.type].color, title: d.name });
+    });
+    var revealed = (state.revealedThisRound || []).filter(function (r) { return r.playerId === p.id; });
+    var lastReveal = revealed.length ? revealed[revealed.length - 1] : null;
+    var revealTag = lastReveal
+      ? charName(CHAR_BY_ID[lastReveal.characterId]) + (lastReveal.killed ? " †" : lastReveal.robbed ? " (robbed)" : !lastReveal.completed ? " (playing…)" : "")
+      : null;
+    return el("div", { class: "other-row" }, [
+      el("span", { class: "swatch", style: "background:" + seatColor(p.seat) }, [p.isAI ? "\u{1F916}" : initials(p.name)]),
+      el("span", { class: "name" }, [esc(p.name)]),
+      p.id === state.crownHolderId ? el("span", { class: "crown-icon" }, ["♚"]) : null,
+      el("span", { class: "city-dots" }, dots.length ? dots : [el("span", { class: "note" }, [tr("no districts yet")])]),
+      el("span", { class: "hand-amt" }, [(p.handSize == null ? "?" : p.handSize) + tr(" cards")]),
+      revealTag ? el("span", { class: "char-reveal" }, [revealTag]) : null,
+      el("span", { class: "gold-amt" }, [p.gold + "g"])
+    ]);
+  }
+
+  function renderMyBoard(myPlayer) {
+    var wrap = el("div", {});
+    wrap.appendChild(el("div", { class: "scroll" }, [
+      el("h2", {}, [tr("Your hand")]),
+      el("div", { class: "hand-grid" }, (myHand && myHand.cards || []).map(function (card) { return districtCard(card, { buildable: canBuildCard(myPlayer, card), onBuild: function () { buildCard(card); } }); }))
+    ]));
+    wrap.appendChild(el("div", { class: "scroll" }, [
+      el("h2", {}, [tr("Your city") + (myPlayer ? " (" + myPlayer.city.length + "/" + RULES.completionSize + ")" : "")]),
+      el("div", { class: "city-grid" }, (myPlayer ? myPlayer.city : []).map(function (card) { return districtCard(card, {}); })),
+      el("div", { class: "legend" }, Object.keys(DISTRICT_TYPES).map(function (t) {
+        return el("span", {}, [el("span", { class: "mini-dot", style: "background:" + DISTRICT_TYPES[t].color }), districtTypeLabel(t)]);
+      }))
+    ]));
+    return wrap;
+  }
+
+  function districtCard(card, opts) {
+    opts = opts || {};
+    var def = uniqueDefOf(card);
+    var classes = "dcard" + (opts.buildable ? " buildable" : opts.buildable === false ? " disabled" : "");
+    var node = el("div", { class: classes, style: "--district-color:" + DISTRICT_TYPES[card.type].color }, [
+      el("div", { class: "dname" }, [card.name]),
+      el("div", { class: "dtype" }, [districtTypeLabel(card.type)]),
+      def && def.bonusText ? el("div", { class: "dbonus" }, [tr(def.bonusText)]) : null,
+      el("div", { class: "dcost" }, [card.cost + tr(" gold")])
+    ]);
+    if (opts.buildable && opts.onBuild) node.addEventListener("click", opts.onBuild);
+    return node;
+  }
+
+  function canBuildCard(myPlayer, card) {
+    if (!myPlayer || busy) return false;
+    var turn = window.__turnState;
+    if (!turn || !turn.active) return false;
+    if (turn.buildsThisTurn >= turn.buildLimit) return false;
+    if (myPlayer.gold < card.cost) return false;
+    if (cityHasName(myPlayer.city, card.name)) return false;
+    return true;
+  }
+
+  function renderMyTurnPanel(myPlayer) {
+    var character = CHAR_BY_ID[mySecret.characterId];
+    if (!window.__turnState || window.__turnState.round !== state.round || window.__turnState.rank !== character.rank) {
+      window.__turnState = { active: true, round: state.round, rank: character.rank, buildsThisTurn: 0, buildLimit: 1, resourceDone: false, abilityDone: false };
+      beginMyTurn(myPlayer, character);
+    }
+    var turn = window.__turnState;
+
+    var panel = el("div", { class: "turn-banner" }, [
+      el("h2", {}, [tr("Your turn — ") + charName(character)]),
+      el("p", { class: "note" }, [charSummary(character)])
+    ]);
+
+    var body = el("div", { class: "action-grid" });
+
+    if (!turn.abilityDone) {
+      body.appendChild(renderAbilityControl(myPlayer, character, turn));
+    } else if (character.id === "assassin" || character.id === "thief" || character.id === "magician" || character.id === "warlord") {
+      body.appendChild(el("p", { class: "note" }, [tr("Ability resolved.")]));
+    }
+
+    if (turn.abilityDone) {
+      if (!turn.resourceDone) {
+        if (turn.pendingDraw) {
+          body.appendChild(renderDrawChoiceInline(turn));
+        } else {
+          body.appendChild(el("div", { class: "btn-row" }, [
+            el("button", { class: "btn primary", onclick: function () { doCollectGold(myPlayer, turn); } }, [tr("Collect ") + RULES.goldAction + tr(" gold")]),
+            el("button", { class: "btn", onclick: function () { doDrawCards(myPlayer, turn); } }, [tr("Draw ") + RULES.drawCount + tr(" cards, keep 1")])
+          ]));
+        }
+      } else {
+        body.appendChild(el("p", { class: "note" }, [tr("Build from your hand below (up to ") + turn.buildLimit + tr(" this turn), then end your turn.")]));
+        body.appendChild(el("div", { class: "btn-row" }, [
+          el("button", { class: "btn primary", onclick: function () { endMyTurn(myPlayer, character, turn); } }, [tr("End turn")])
+        ]));
+      }
+    }
+
+    panel.appendChild(body);
+    return panel;
+  }
+
+  function renderAbilityControl(myPlayer, character, turn) {
+    var box = el("div", {});
+    if (character.id === "king" || character.id === "bishop" || character.id === "merchant" || character.id === "architect") {
+      box.appendChild(el("p", { class: "note" }, [tr("Resolving…")]));
+      return box;
+    }
+    if (character.id === "assassin" || character.id === "thief") {
+      var minRank = character.rank;
+      var excludeDead = state.killedCharacterId;
+      var targets = CHARACTERS.filter(function (c) {
+        if (c.rank <= minRank) return false;
+        if (character.id === "thief" && excludeDead === c.id) return false;
+        return true;
+      });
+      box.appendChild(el("p", {}, [character.id === "assassin" ? tr("Name a character to kill:") : tr("Name a character to rob:")]));
+      box.appendChild(el("div", { class: "target-grid" }, targets.map(function (c) {
+        return el("button", { class: "target-btn", onclick: function () { resolveNameCharacter(character, c.id, turn); } }, [charName(c)]);
+      })));
+      box.appendChild(el("div", { class: "btn-row", style: "margin-top:8px" }, [
+        el("button", { class: "btn small ghost", onclick: function () { resolveNameCharacter(character, null, turn); } }, [tr("Skip ability")])
+      ]));
+      return box;
+    }
+    if (character.id === "magician") {
+      return renderMagicianControl(myPlayer, turn);
+    }
+    if (character.id === "warlord") {
+      var completion = RULES.completionSize;
+      var options = [];
+      (state.players || []).forEach(function (p) {
+        if (p.id === myId) return;
+        if (p.id === state.rank8ProtectedPlayerId) return;
+        if (cityCompletionCount(p.city) >= completion) return;
+        (p.city || []).forEach(function (d) {
+          options.push({ playerId: p.id, uid: d.uid, label: p.name + ": " + d.name + " (" + Math.max(0, d.cost - 1) + "g)", cost: Math.max(0, d.cost - 1) });
+        });
+      });
+      box.appendChild(el("p", {}, [tr("Destroy a district elsewhere (optional):")]));
+      if (!options.length) box.appendChild(el("p", { class: "note" }, [tr("No eligible targets right now.")]));
+      box.appendChild(el("div", { class: "target-grid" }, options.map(function (o) {
+        return el("button", { class: "target-btn", onclick: function () { resolveWarlordDestroy(o, turn); } }, [o.label]);
+      })));
+      box.appendChild(el("div", { class: "btn-row", style: "margin-top:8px" }, [
+        el("button", { class: "btn small ghost", onclick: function () { finishAbility(turn); } }, [tr("Skip")])
+      ]));
+      return box;
+    }
+    return box;
+  }
+
+  /* ============================== Scoring ============================== */
+
+  function renderScoring() {
+    var frag = el("div", { class: "scene" });
+    var scores = state.finalScores || [];
+    var winnerId = scores.length ? scores.reduce(function (a, b) { return b.total > a.total ? b : a; }).playerId : null;
+    var headers = tr("Player|Base|Diversity|Completion|Unique|Total").split("|");
+    frag.appendChild(el("div", { class: "scroll" }, [
+      el("h2", {}, [tr("Final tally")]),
+      el("div", { style: "overflow-x:auto" }, [
+        el("table", { class: "score-table" }, [
+          el("thead", {}, [el("tr", {}, headers.map(function (h) { return el("th", {}, [h]); }))]),
+          el("tbody", {}, scores.map(function (s) {
+            return el("tr", { class: s.playerId === winnerId ? "winner" : "" }, [
+              el("td", {}, [s.name]),
+              el("td", { class: "num mono" }, [String(s.base)]),
+              el("td", { class: "num mono" }, [String(s.diversity)]),
+              el("td", { class: "num mono" }, [String(s.completion)]),
+              el("td", { class: "num mono" }, [String(s.unique)]),
+              el("td", { class: "num mono" }, [String(s.total)])
+            ]);
+          }))
+        ])
+      ]),
+      el("p", { class: "note" }, [
+        tr("Diversity +") + RULES.diversityBonus + tr(" needs one each of Noble/Religious/Trade/Military. Completion is +") + RULES.completionBonusFirst +
+        tr(" to whoever finished first, +") + RULES.completionBonusOther + tr(" to anyone else who also reached ") + RULES.completionSize +
+        tr(" districts. Dragon Gate, Imperial Treasury and Wishing Well score their printed bonus; other unique districts are scored at face value only — their special powers aren't wired up yet.")
+      ])
+    ]));
+    if (myId === state.hostId) {
+      frag.appendChild(el("div", { class: "btn-row", style: "margin-top:14px" }, [
+        el("button", { class: "btn primary", onclick: playAgain }, [tr("Play again")])
+      ]));
+    }
+    return frag;
+  }
+
+  /* ============================== Ended (someone left mid-game) ============================== */
+
+  function renderEnded() {
+    var frag = el("div", { class: "scene" });
+    frag.appendChild(el("div", { class: "scroll" }, [
+      el("h2", {}, [tr("Game ended")]),
+      el("p", {}, [esc(state.endedByName || tr("A player")) + " " + tr("has left the game. The session has ended.")])
+    ]));
+    if (myId === state.hostId) {
+      frag.appendChild(el("div", { class: "btn-row", style: "margin-top:10px" }, [
+        el("button", { class: "btn primary", onclick: playAgain }, [tr("Return to lobby")])
+      ]));
+    }
+    return frag;
+  }
+
+  /* ============================== Actions: lobby ============================== */
+
+  function joinGame() {
+    if (busy) return; busy = true;
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      var players = (s.players || []).slice();
+      if (players.some(function (p) { return p.id === myId; })) { busy = false; return; }
+      players.push({ id: myId, name: myProfile.name || "Player", seat: players.length, gold: 0, city: [], handSize: 0 });
+      var patch = { players: players, log: appendLog(s.log, "<b>" + esc(myProfile.name || "A player") + "</b> joined the table.") };
+      if (!s.hostId) { patch.hostId = myId; patch.crownHolderId = myId; }
+      return stateRef().update(patch);
+    }).catch(function (e) { console.error(e); }).then(function () { busy = false; });
+  }
+
+  function addAiPlayer() {
+    if (busy) return; busy = true;
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      if (s.players.length >= RULES.maxPlayers) return;
+      var aiCount = s.players.filter(function (p) { return p.isAI; }).length;
+      var id = freshAiId();
+      var name = AI_NAMES[aiCount % AI_NAMES.length];
+      var players = s.players.concat([{ id: id, name: name, seat: s.players.length, gold: 0, city: [], handSize: 0, isAI: true }]);
+      return stateRef().update({ players: players, log: appendLog(s.log, "<b>" + esc(name) + "</b> (AI) takes a seat.") });
+    }).catch(function (e) { console.error(e); }).then(function () { busy = false; });
+  }
+
+  function removeAiPlayer(id) {
+    if (busy) return; busy = true;
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      var players = s.players.filter(function (p) { return p.id !== id; }).map(function (p, i) { return Object.assign({}, p, { seat: i }); });
+      return stateRef().update({ players: players });
+    }).catch(function (e) { console.error(e); }).then(function () { busy = false; });
+  }
+
+  // Any seated player may leave at any time. In the lobby that just frees their
+  // seat (the game hasn't started, so nobody else is blocked on them); once
+  // drafting or playing has begun, Citadels' turn structure can't continue
+  // without every seat, so leaving ends the shared session for everyone - the
+  // same cascade the companion LAN CLI's "quit" produces when a client
+  // disconnects mid-game.
+  function leaveGame() {
+    if (busy) return;
+    if (!window.confirm(tr("Leave the game? This will end the session for everyone."))) return;
+    busy = true;
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      if (s.phase === "lobby") {
+        var players = s.players.filter(function (p) { return p.id !== myId; }).map(function (p, i) { return Object.assign({}, p, { seat: i }); });
+        var patch = { players: players, log: appendLog(s.log, "<b>" + esc(myProfile.name || "A player") + "</b> left the table.") };
+        if (s.hostId === myId) { patch.hostId = players.length ? players[0].id : null; patch.crownHolderId = patch.hostId; }
+        return stateRef().update(patch);
+      }
+      return stateRef().update({
+        phase: "ended",
+        endedById: myId,
+        endedByName: myProfile.name || "A player",
+        log: appendLog(s.log, "<b>" + esc(myProfile.name || "A player") + "</b> left the game. The session has ended.")
+      });
+    }).catch(function (e) { console.error(e); }).then(function () { busy = false; });
+  }
+
+  function startGame() {
+    if (busy) return; busy = true;
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      var players = s.players.map(function (p) { return Object.assign({}, p, { gold: RULES.startingGold, city: [], handSize: RULES.startingHandSize }); });
+      var deck = buildFreshDeck();
+      var writes = [];
+      players.forEach(function (p) {
+        var dealt = deck.splice(0, RULES.startingHandSize);
+        writes.push(handRef(p.id).set({ round: 1, cards: dealt }));
+      });
+      var draft = beginDraft(players, s.hostId);
+      writes.push(offerRef(draft.pickOrderIds[0]).set({ round: 1, pool: draft.pool }));
+      writes.push(stateRef().update({
+        phase: "draft", round: 1, players: players, deck: deck,
+        crownHolderId: s.hostId, discardFaceUp: draft.faceUp,
+        pickOrderIds: draft.pickOrderIds, pickCursor: 0,
+        rankIndex: 0, revealedThisRound: [], killedCharacterId: null, pendingRobbery: null, rank8ProtectedPlayerId: null,
+        gameEndTriggered: false, gameEndTriggeredBy: null, finalScores: null,
+        endedById: null, endedByName: null,
+        log: appendLog(s.log, "The host has dealt the city and begun the draft.")
+      }));
+      return Promise.all(writes);
+    }).catch(function (e) { console.error(e); }).then(function () { busy = false; });
+  }
+
+  function beginDraft(players, crownHolderId) {
+    var n = players.length;
+    var table = SELECTION_TABLE[n];
+    var pool = shuffled(CHARACTERS.map(function (c) { return c.id; }));
+    var faceUp = [];
+    for (var i = 0; i < table.faceUp; i++) {
+      var idx = Math.floor(Math.random() * pool.length);
+      while (CHAR_BY_ID[pool[idx]].rank === 4) idx = Math.floor(Math.random() * pool.length);
+      faceUp.push(pool.splice(idx, 1)[0]);
+    }
+    for (var j = 0; j < table.faceDown; j++) {
+      pool.splice(Math.floor(Math.random() * pool.length), 1);
+    }
+    var crownIdx = players.findIndex(function (p) { return p.id === crownHolderId; });
+    if (crownIdx < 0) crownIdx = 0;
+    var pickOrderIds = players.map(function (_, i) { return players[(crownIdx + i) % n].id; });
+    return { pool: pool, faceUp: faceUp, pickOrderIds: pickOrderIds };
+  }
+
+  /* ============================== Actions: draft ============================== */
+
+  // Shared by the human click handler and the AI driver below, so the draft
+  // hand-off logic (advance the cursor, push the reduced pool to the next picker,
+  // flip to the turns phase once everyone's drafted) only lives in one place.
+  function completePick(s, pickerId, pool, characterId, displayName) {
+    pool = pool.slice();
+    pool.splice(pool.indexOf(characterId), 1);
+    var nextCursor = s.pickCursor + 1;
+    var isLast = nextCursor >= s.pickOrderIds.length;
+    var writes = [secretRef(pickerId).set({ round: s.round, characterId: characterId }), offerRef(pickerId).delete()];
+    if (!isLast) writes.push(offerRef(s.pickOrderIds[nextCursor]).set({ round: s.round, pool: pool }));
+    var patch = {
+      pickCursor: nextCursor,
+      log: appendLog(s.log, "<b>" + esc(displayName) + "</b> has chosen their secret character.")
+    };
+    if (isLast) {
+      patch.phase = "turns";
+      patch.rankIndex = 0;
+      patch.revealedThisRound = [];
+      patch.log = appendLog(patch.log, "Every player has drafted. Calling the ranks…");
+    }
+    writes.push(stateRef().update(patch));
+    return Promise.all(writes);
+  }
+
+  function pickCharacter(characterId) {
+    if (busy) return; busy = true;
+    completePick(state, myId, myOffer.pool, characterId, myProfile.name)
+      .catch(function (e) { console.error(e); }).then(function () { busy = false; });
+  }
+
+  /* ============================== Actions: turns ============================== */
+
+  function beginMyTurn(myPlayer, character) {
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      var entry = { rank: character.rank, playerId: myId, characterId: character.id, killed: false, robbed: false, completed: false };
+      var patch = {
+        revealedThisRound: appendRevealed(s.revealedThisRound, entry),
+        log: appendLog(s.log, "<b>" + esc(myProfile.name) + "</b> reveals the <b>" + character.name + "</b>.")
+      };
+
+      if (s.killedCharacterId === character.id) {
+        entry.killed = true; entry.completed = true;
+        patch.revealedThisRound = appendRevealed(s.revealedThisRound, entry);
+        patch.log = appendLog(patch.log, "The Assassin struck — " + esc(myProfile.name) + "'s turn is skipped.");
+        window.__turnState.active = false;
+        return stateRef().update(patch).then(function () { return advanceRankIfStillAt(character.rank); });
+      }
+
+      var players = s.players.slice();
+      if (s.pendingRobbery && s.pendingRobbery.targetCharacterId === character.id) {
+        var meIdx = players.findIndex(function (p) { return p.id === myId; });
+        var thiefIdx = players.findIndex(function (p) { return p.id === s.pendingRobbery.thiefPlayerId; });
+        var stolen = players[meIdx].gold;
+        players[meIdx] = Object.assign({}, players[meIdx], { gold: 0 });
+        players[thiefIdx] = Object.assign({}, players[thiefIdx], { gold: players[thiefIdx].gold + stolen });
+        entry.robbed = true;
+        patch.players = players;
+        patch.pendingRobbery = null;
+        patch.revealedThisRound = appendRevealed(s.revealedThisRound, entry);
+        patch.log = appendLog(patch.log, "The Thief robbed " + esc(myProfile.name) + " of " + stolen + " gold!");
+      }
+
+      // Passive / automatic abilities resolve immediately on reveal.
+      var income = 0, note = "";
+      if (character.id === "king") { income = cityCountByType(myPlayer.city, "noble"); patch.crownHolderId = myId; note = "takes the crown"; }
+      if (character.id === "bishop") { income = cityCountByType(myPlayer.city, "religious"); patch.rank8ProtectedPlayerId = myId; }
+      if (character.id === "merchant") { income = cityCountByType(myPlayer.city, "trade") + 1; }
+      if (character.id === "warlord") { income = cityCountByType(myPlayer.city, "military"); }
+      if (income > 0 || note) {
+        var pl = (patch.players || s.players).slice();
+        var pi = pl.findIndex(function (p) { return p.id === myId; });
+        pl[pi] = Object.assign({}, pl[pi], { gold: pl[pi].gold + income });
+        patch.players = pl;
+        patch.log = appendLog(patch.log, "<b>" + esc(myProfile.name) + "</b> gains " + income + " gold" + (note ? " and " + note : "") + ".");
+      }
+      if (character.id === "architect") {
+        var deck = s.deck.slice();
+        var bonusCards = deck.splice(0, 2);
+        patch.deck = deck;
+        handRef(myId).get().then(function (hs) {
+          handRef(myId).set({ round: s.round, cards: hs.data().cards.concat(bonusCards) });
+        });
+        var pl2 = (patch.players || s.players).slice();
+        var pi2 = pl2.findIndex(function (p) { return p.id === myId; });
+        pl2[pi2] = Object.assign({}, pl2[pi2], { handSize: (pl2[pi2].handSize || 0) + 2 });
+        patch.players = pl2;
+        patch.log = appendLog(patch.log, "<b>" + esc(myProfile.name) + "</b> draws 2 bonus cards and may build up to 3 districts.");
+        window.__turnState.buildLimit = 3;
+      }
+
+      return stateRef().update(patch).then(function () {
+        if (character.id === "king" || character.id === "bishop" || character.id === "merchant" || character.id === "architect") {
+          window.__turnState.abilityDone = true;
+          render();
+        }
+      });
+    }).catch(function (e) { console.error(e); });
+  }
+
+  function appendRevealed(list, entry) {
+    var next = (list || []).filter(function (r) { return !(r.rank === entry.rank && r.playerId === entry.playerId); });
+    next.push(entry);
+    return next;
+  }
+
+  function resolveNameCharacter(character, targetCharacterId, turn) {
+    var patch = {};
+    if (targetCharacterId) {
+      if (character.id === "assassin") {
+        patch.killedCharacterId = targetCharacterId;
+        patch.log = appendLog(state.log, "<b>" + esc(myProfile.name) + "</b> (Assassin) names the <b>" + CHAR_BY_ID[targetCharacterId].name + "</b> to kill.");
+      } else {
+        patch.pendingRobbery = { thiefPlayerId: myId, targetCharacterId: targetCharacterId };
+        patch.log = appendLog(state.log, "<b>" + esc(myProfile.name) + "</b> (Thief) names the <b>" + CHAR_BY_ID[targetCharacterId].name + "</b> to rob.");
+      }
+    }
+    stateRef().update(patch).then(function () { finishAbility(turn); });
+  }
+
+  // Magician's two sub-choices need to survive a re-render triggered by someone
+  // else's unrelated action mid-decision (any db snapshot calls render() and
+  // rebuilds the whole tree) - so the "which sub-menu is open" / "which cards are
+  // checked" state lives on `turn` itself, never in ad-hoc DOM mutation.
+  function renderMagicianControl(myPlayer, turn) {
+    var box = el("div", {});
+    if (turn.magicianMode === "swap") {
+      box.appendChild(el("p", {}, [tr("Swap hands with:")]));
+      box.appendChild(el("div", { class: "target-grid" }, (state.players || []).filter(function (p) { return p.id !== myId; }).map(function (p) {
+        return el("button", { class: "target-btn", onclick: function () { doMagicianSwap(p.id, turn); } }, [p.name]);
+      })));
+      return box;
+    }
+    if (turn.magicianMode === "discard") {
+      turn.magicianChosen = turn.magicianChosen || {};
+      box.appendChild(el("p", {}, [tr("Click cards to discard, then confirm:")]));
+      box.appendChild(el("div", { class: "hand-grid" }, (myHand.cards || []).map(function (card) {
+        var tile = districtCard(card, {});
+        if (turn.magicianChosen[card.uid]) tile.style.outline = "2px solid var(--gold)";
+        tile.style.cursor = "pointer";
+        tile.addEventListener("click", function () {
+          turn.magicianChosen[card.uid] = !turn.magicianChosen[card.uid];
+          render();
+        });
+        return tile;
+      })));
+      box.appendChild(el("div", { class: "btn-row", style: "margin-top:8px" }, [
+        el("button", { class: "btn primary", onclick: function () {
+          var uids = Object.keys(turn.magicianChosen).filter(function (k) { return turn.magicianChosen[k]; });
+          doMagicianDiscard(uids, turn);
+        } }, [tr("Confirm discard")])
+      ]));
+      return box;
+    }
+    box.appendChild(el("div", { class: "btn-row" }, [
+      el("button", { class: "btn", onclick: function () { turn.magicianMode = "swap"; render(); } }, [tr("Swap hand with a player")]),
+      el("button", { class: "btn", onclick: function () { turn.magicianMode = "discard"; render(); } }, [tr("Discard & redraw")]),
+      el("button", { class: "btn small ghost", onclick: function () { finishAbility(turn); } }, [tr("Skip ability")])
+    ]));
+    return box;
+  }
+  function doMagicianSwap(otherId, turn) {
+    if (busy) return; busy = true;
+    stateRef().get().then(function (s0) {
+      var s = s0.data();
+      return Promise.all([handRef(myId).get(), handRef(otherId).get()]).then(function (res) {
+        var mine = res[0].data().cards, theirs = res[1].data().cards;
+        var players = s.players.slice();
+        var meIdx = players.findIndex(function (p) { return p.id === myId; });
+        var otherIdx = players.findIndex(function (p) { return p.id === otherId; });
+        players[meIdx] = Object.assign({}, players[meIdx], { handSize: theirs.length });
+        players[otherIdx] = Object.assign({}, players[otherIdx], { handSize: mine.length });
+        return Promise.all([
+          handRef(myId).set({ round: state.round, cards: theirs }),
+          handRef(otherId).set({ round: state.round, cards: mine }),
+          stateRef().update({ players: players, log: appendLog(s.log, "<b>" + esc(myProfile.name) + "</b> (Magician) swaps hands with " + esc((profileCache[otherId] || {}).name || "another player") + ".") })
+        ]);
+      });
+    }).then(function () { busy = false; finishAbility(turn); }).catch(function (e) { console.error(e); busy = false; });
+  }
+  function doMagicianDiscard(uids, turn) {
+    if (!uids.length) { finishAbility(turn); return; }
+    if (busy) return; busy = true;
+    var keep = myHand.cards.filter(function (c) { return uids.indexOf(c.uid) === -1; });
+    var discarded = myHand.cards.filter(function (c) { return uids.indexOf(c.uid) !== -1; });
+    var deck = state.deck.slice().concat(discarded);
+    var drawn = deck.splice(0, uids.length);
+    Promise.all([
+      handRef(myId).set({ round: state.round, cards: keep.concat(drawn) }),
+      stateRef().update({ deck: deck, log: appendLog(state.log, "<b>" + esc(myProfile.name) + "</b> (Magician) discards " + uids.length + " card(s) and redraws.") })
+    ]).then(function () { busy = false; finishAbility(turn); }).catch(function (e) { console.error(e); busy = false; });
+  }
+
+  function resolveWarlordDestroy(option, turn) {
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      var players = s.players.slice();
+      var meIdx = players.findIndex(function (p) { return p.id === myId; });
+      var tgtIdx = players.findIndex(function (p) { return p.id === option.playerId; });
+      if (players[meIdx].gold < option.cost) { finishAbility(turn); return; }
+      var tgtCity = players[tgtIdx].city.filter(function (d) { return d.uid !== option.uid; });
+      var destroyed = players[tgtIdx].city.filter(function (d) { return d.uid === option.uid; })[0];
+      players[meIdx] = Object.assign({}, players[meIdx], { gold: players[meIdx].gold - option.cost });
+      players[tgtIdx] = Object.assign({}, players[tgtIdx], { city: tgtCity });
+      var deck = s.deck.slice();
+      if (destroyed) deck.push({ uid: freshUid("d"), name: destroyed.name, type: destroyed.type, cost: destroyed.cost, isUnique: destroyed.isUnique, uniqueId: destroyed.uniqueId, bonus: destroyed.bonus });
+      return stateRef().update({
+        players: players, deck: deck,
+        log: appendLog(s.log, "<b>" + esc(myProfile.name) + "</b> (Warlord) destroys " + esc((profileCache[option.playerId] || {}).name || "a") + "'s " + (destroyed ? destroyed.name : "district") + ".")
+      });
+    }).then(function () { finishAbility(turn); });
+  }
+
+  function finishAbility(turn) { turn.abilityDone = true; render(); }
+
+  function doCollectGold(myPlayer, turn) {
+    if (busy) return; busy = true;
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      var players = s.players.slice();
+      var i = players.findIndex(function (p) { return p.id === myId; });
+      players[i] = Object.assign({}, players[i], { gold: players[i].gold + RULES.goldAction });
+      return stateRef().update({ players: players, log: appendLog(s.log, "<b>" + esc(myProfile.name) + "</b> collects " + RULES.goldAction + " gold.") });
+    }).then(function () { turn.resourceDone = true; busy = false; render(); }).catch(function (e) { console.error(e); busy = false; });
+  }
+
+  // Same detached-DOM hazard as the Magician's sub-menus: the "which 2 cards did I
+  // draw, pick 1 to keep" choice must survive a re-render triggered by someone
+  // else's action, so it lives on `turn.pendingDraw`, read back by
+  // renderMyTurnPanel() on every render rather than built once and appended ad hoc.
+  function doDrawCards(myPlayer, turn) {
+    if (busy) return; busy = true;
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      var deck = s.deck.slice();
+      var drawn = deck.splice(0, RULES.drawCount);
+      turn.pendingDraw = { drawn: drawn, restOfDeck: deck };
+      busy = false;
+      render();
+    }).catch(function (e) { console.error(e); busy = false; });
+  }
+  function renderDrawChoiceInline(turn) {
+    var pending = turn.pendingDraw;
+    return el("div", {}, [
+      el("p", {}, [tr("Keep one of these two:")]),
+      el("div", { class: "hand-grid" }, pending.drawn.map(function (card) {
+        return districtCard(card, { buildable: true, onBuild: function () { confirmDraw(card, turn); } });
+      }))
+    ]);
+  }
+  function confirmDraw(kept, turn) {
+    if (busy) return; busy = true;
+    var pending = turn.pendingDraw;
+    var returned = pending.drawn.filter(function (c) { return c.uid !== kept.uid; });
+    var deck = pending.restOfDeck.concat(returned);
+    stateRef().get().then(function (s0) {
+      var s = s0.data();
+      return handRef(myId).get().then(function (hs) {
+        var cards = hs.data().cards.concat([kept]);
+        var players = s.players.slice();
+        var i = players.findIndex(function (p) { return p.id === myId; });
+        players[i] = Object.assign({}, players[i], { handSize: cards.length });
+        return Promise.all([
+          handRef(myId).set({ round: state.round, cards: cards }),
+          stateRef().update({ deck: deck, players: players, log: appendLog(s.log, "<b>" + esc(myProfile.name) + "</b> draws cards and keeps one.") })
+        ]);
+      });
+    }).then(function () { turn.pendingDraw = null; turn.resourceDone = true; busy = false; render(); }).catch(function (e) { console.error(e); busy = false; });
+  }
+
+  function buildCard(card) {
+    if (busy) return; busy = true;
+    var turn = window.__turnState;
+    var didBuild = false;
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      var players = s.players.slice();
+      var i = players.findIndex(function (p) { return p.id === myId; });
+      var me = players[i];
+      if (me.gold < card.cost || cityHasName(me.city, card.name) || turn.buildsThisTurn >= turn.buildLimit) { busy = false; return; }
+      didBuild = true;
+      return handRef(myId).get().then(function (hs) {
+        var cards = hs.data().cards.filter(function (c) { return c.uid !== card.uid; });
+        players[i] = Object.assign({}, me, { gold: me.gold - card.cost, city: me.city.concat([card]), handSize: cards.length });
+        var patch = { players: players, log: appendLog(s.log, "<b>" + esc(myProfile.name) + "</b> builds the " + card.name + ".") };
+        if (!s.gameEndTriggered && players[i].city.length >= RULES.completionSize) {
+          patch.gameEndTriggered = true; patch.gameEndTriggeredBy = myId;
+          patch.log = appendLog(patch.log, "<b>" + esc(myProfile.name) + "</b> has completed their city! The round will finish before scoring.");
+        }
+        return Promise.all([handRef(myId).set({ round: s.round, cards: cards }), stateRef().update(patch)]);
+      });
+    }).then(function () { if (didBuild) turn.buildsThisTurn += 1; busy = false; render(); }).catch(function (e) { console.error(e); busy = false; });
+  }
+
+  function endMyTurn(myPlayer, character, turn) {
+    if (busy) return; busy = true;
+    turn.active = false;
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      var entry = { rank: character.rank, playerId: myId, characterId: character.id, killed: false, robbed: false, completed: true };
+      var patch = { revealedThisRound: appendRevealed(s.revealedThisRound, entry), log: appendLog(s.log, "<b>" + esc(myProfile.name) + "</b> ends their turn.") };
+      return stateRef().update(patch);
+    }).then(function () { busy = false; return advanceRankIfStillAt(character.rank); }).catch(function (e) { console.error(e); busy = false; });
+  }
+
+  function advanceRankIfStillAt(expectedRank) {
+    return stateRef().get().then(function (snap) {
+      var s = snap.data();
+      if (s.phase !== "turns" || RULES.callOrder[s.rankIndex] !== expectedRank) return;
+      return goToNextRankOrRoundEnd(s);
+    });
+  }
+
+  function goToNextRankOrRoundEnd(s) {
+    var nextIndex = s.rankIndex + 1;
+    if (nextIndex < RULES.callOrder.length) {
+      return stateRef().update({ rankIndex: nextIndex });
+    }
+    // Round complete.
+    if (s.gameEndTriggered) {
+      var scores = computeScores(s);
+      return stateRef().update({ phase: "scoring", finalScores: scores, log: appendLog(s.log, "The city gates close. Tallying the final scores…") });
+    }
+    var draft = beginDraft(s.players, s.crownHolderId);
+    return offerRef(draft.pickOrderIds[0]).set({ round: s.round + 1, pool: draft.pool }).then(function () {
+      return stateRef().update({
+        phase: "draft", round: s.round + 1, discardFaceUp: draft.faceUp,
+        pickOrderIds: draft.pickOrderIds, pickCursor: 0,
+        rankIndex: 0, revealedThisRound: [], killedCharacterId: null, pendingRobbery: null, rank8ProtectedPlayerId: null,
+        log: appendLog(s.log, "Round " + (s.round + 1) + " begins. Drafting characters…")
+      });
+    });
+  }
+
+  function computeScores(s) {
+    var lastRankEntries = s.revealedThisRound || [];
+    return s.players.map(function (p) {
+      var base = (p.city || []).reduce(function (sum, d) { return sum + d.cost; }, 0);
+      var types = ["noble", "religious", "trade", "military"];
+      var diversity = types.every(function (t) { return cityCountByType(p.city, t) > 0; }) ? RULES.diversityBonus : 0;
+      var completed = cityCompletionCount(p.city) >= RULES.completionSize;
+      var completion = completed ? (p.id === s.gameEndTriggeredBy ? RULES.completionBonusFirst : RULES.completionBonusOther) : 0;
+      var unique = 0;
+      (p.city || []).forEach(function (d) {
+        if (d.bonus === "flat2") unique += 2;
+        if (d.bonus === "goldStash") unique += p.gold;
+        if (d.bonus === "perUnique") unique += (p.city || []).filter(function (x) { return x.isUnique; }).length;
+      });
+      var total = base + diversity + completion + unique;
+      var highestRank = lastRankEntries.filter(function (r) { return r.playerId === p.id; }).reduce(function (m, r) { return Math.max(m, r.rank); }, 0);
+      return { playerId: p.id, name: p.name, base: base, diversity: diversity, completion: completion, unique: unique, total: total, highestRank: highestRank };
+    }).sort(function (a, b) { return b.total - a.total || b.highestRank - a.highestRank; });
+  }
+
+  function playAgain() {
+    if (busy) return; busy = true;
+    stateRef().get().then(function (snap) {
+      var s = snap.data();
+      var players = s.players.filter(function (p) { return p.id !== s.endedById; }).map(function (p, i) { return { id: p.id, name: p.name, seat: i, gold: 0, city: [], handSize: 0, isAI: p.isAI }; });
+      var patch = {
+        phase: "lobby", round: 0, players: players, deck: [], discardFaceUp: [],
+        pickOrderIds: [], pickCursor: 0, rankIndex: 0, revealedThisRound: [],
+        killedCharacterId: null, pendingRobbery: null, rank8ProtectedPlayerId: null,
+        gameEndTriggered: false, gameEndTriggeredBy: null, finalScores: null,
+        endedById: null, endedByName: null,
+        log: appendLog(s.log, "A new game is set up. Waiting for the host to start.")
+      };
+      if (s.hostId === s.endedById || !players.some(function (p) { return p.id === s.hostId; })) {
+        patch.hostId = players.length ? players[0].id : null;
+        patch.crownHolderId = patch.hostId;
+      }
+      return stateRef().update(patch);
+    }).catch(function (e) { console.error(e); }).then(function () { busy = false; });
+  }
+
+  /* ============================== Rank auto-skip ============================== */
+
+  function watchRankTimeout() {
+    if (rankTimer) clearTimeout(rankTimer);
+    if (!state || state.phase !== "turns") return;
+    var expectedRank = RULES.callOrder[state.rankIndex];
+    var expectedRankIndex = state.rankIndex;
+    var expectedRound = state.round;
+    rankTimer = setTimeout(function () {
+      stateRef().get().then(function (snap) {
+        var s = snap.data();
+        if (s.phase !== "turns" || s.round !== expectedRound || s.rankIndex !== expectedRankIndex) return;
+        var claimed = (s.revealedThisRound || []).some(function (r) { return r.rank === expectedRank; });
+        if (claimed) return;
+        return goToNextRankOrRoundEnd(s).then(function () {
+          return stateRef().update({ log: appendLog(s.log, "No one revealed that rank. Moving on.") }).catch(function () {});
+        });
+      }).catch(function (e) { console.error(e); });
+    }, 3000);
+  }
+
+  /* ============================== AI players ============================== */
+
+  // An AI seat has no browser of its own, so whichever human client happens to be
+  // open "drives" its turn in the background. Several connected clients may all
+  // notice it's an AI's turn at once, so every driving attempt first takes a short
+  // lease on a shared lock doc (the exact "one editor/turn at a time" use the db
+  // capability's acquire() is built for) - only the one that gets it actually acts.
+  var lastAiTickKey = null;
+
+  function acquireAiLock() {
+    return aiLockRef().acquire({ holder: myId, ttlMs: 8000 }).then(function (res) { return res.acquired; }).catch(function () { return false; });
+  }
+
+  function maybeScheduleAiTick(s) {
+    if (s.phase === "draft" && s.pickOrderIds && s.pickOrderIds.length) {
+      var key = "draft:" + s.round + ":" + s.pickCursor;
+      if (key !== lastAiTickKey) { lastAiTickKey = key; setTimeout(driveAiPick, 500 + Math.random() * 500); }
+    } else if (s.phase === "turns") {
+      var key2 = "turns:" + s.round + ":" + s.rankIndex;
+      if (key2 !== lastAiTickKey) { lastAiTickKey = key2; setTimeout(driveAiTurn, 800 + Math.random() * 600); }
+    }
+  }
+
+  function driveAiPick() {
+    acquireAiLock().then(function (ok) {
+      if (!ok) return;
+      return stateRef().get().then(function (snap) {
+        var s = snap.data();
+        if (s.phase !== "draft") return;
+        var pickerId = s.pickOrderIds[s.pickCursor];
+        var picker = (s.players || []).filter(function (p) { return p.id === pickerId; })[0];
+        if (!picker || !picker.isAI) return;
+        return offerRef(pickerId).get().then(function (offSnap) {
+          if (!offSnap.exists) return;
+          var pool = offSnap.data().pool;
+          if (!pool.length) return;
+          var choice = pool[Math.floor(Math.random() * pool.length)];
+          return completePick(s, pickerId, pool, choice, picker.name);
+        });
+      });
+    }).catch(function (e) { console.error(e); });
+  }
+
+  function driveAiTurn() {
+    acquireAiLock().then(function (ok) {
+      if (!ok) return;
+      return stateRef().get().then(function (snap) {
+        var s = snap.data();
+        if (s.phase !== "turns") return;
+        var currentRank = RULES.callOrder[s.rankIndex];
+        var alreadyDone = (s.revealedThisRound || []).some(function (r) { return r.rank === currentRank; });
+        if (alreadyDone) return;
+        var aiPlayers = (s.players || []).filter(function (p) { return p.isAI; });
+        if (!aiPlayers.length) return;
+        return Promise.all(aiPlayers.map(function (p) { return secretRef(p.id).get(); })).then(function (secretSnaps) {
+          var holder = null, holderCharacterId = null;
+          for (var i = 0; i < aiPlayers.length; i++) {
+            var sd = secretSnaps[i].exists ? secretSnaps[i].data() : null;
+            if (sd && sd.round === s.round && CHAR_BY_ID[sd.characterId].rank === currentRank) {
+              holder = aiPlayers[i]; holderCharacterId = sd.characterId; break;
+            }
+          }
+          if (!holder) return;
+          return runAiTurn(s, holder, CHAR_BY_ID[holderCharacterId]);
+        });
+      });
+    }).catch(function (e) { console.error(e); });
+  }
+
+  // Everything a human plays out step-by-step over several renders, an AI resolves
+  // in one pass of local-variable bookkeeping before a single combined write -
+  // there's no UI to wait on, so there's no reason to round-trip the db per step.
+  function runAiTurn(s, aiPlayer, character) {
+    return handRef(aiPlayer.id).get().then(function (handSnap) {
+      var hand = (handSnap.exists ? handSnap.data().cards : []).slice();
+      var players = s.players.slice();
+      var idx = players.findIndex(function (p) { return p.id === aiPlayer.id; });
+      var me = Object.assign({}, players[idx]);
+      var log = s.log;
+      var patch = {};
+      var entry = { rank: character.rank, playerId: me.id, characterId: character.id, killed: false, robbed: false, completed: false };
+
+      log = appendLog(log, "<b>" + esc(me.name) + "</b> reveals the <b>" + character.name + "</b>.");
+
+      if (s.killedCharacterId === character.id) {
+        entry.killed = true; entry.completed = true;
+        patch.revealedThisRound = appendRevealed(s.revealedThisRound, entry);
+        patch.log = appendLog(log, "The Assassin struck — " + esc(me.name) + "'s turn is skipped.");
+        return stateRef().update(patch).then(function () { return advanceRankIfStillAt(character.rank); });
+      }
+
+      if (s.pendingRobbery && s.pendingRobbery.targetCharacterId === character.id) {
+        var thiefIdx = players.findIndex(function (p) { return p.id === s.pendingRobbery.thiefPlayerId; });
+        var stolen = me.gold;
+        me.gold = 0;
+        players[thiefIdx] = Object.assign({}, players[thiefIdx], { gold: players[thiefIdx].gold + stolen });
+        entry.robbed = true;
+        patch.pendingRobbery = null;
+        log = appendLog(log, "The Thief robbed " + esc(me.name) + " of " + stolen + " gold!");
+      }
+
+      var crownHolderId = s.crownHolderId, rank8Protected = s.rank8ProtectedPlayerId;
+      var income = 0;
+      if (character.id === "king") { income = cityCountByType(me.city, "noble"); crownHolderId = me.id; }
+      if (character.id === "bishop") { income = cityCountByType(me.city, "religious"); rank8Protected = me.id; }
+      if (character.id === "merchant") { income = cityCountByType(me.city, "trade") + 1; }
+      if (character.id === "warlord") { income = cityCountByType(me.city, "military"); }
+      if (income > 0) {
+        me.gold += income;
+        log = appendLog(log, "<b>" + esc(me.name) + "</b> gains " + income + " gold.");
+      }
+
+      var deck = s.deck.slice();
+      var buildLimit = 1;
+      if (character.id === "architect") {
+        var bonusCards = deck.splice(0, 2);
+        hand = hand.concat(bonusCards);
+        buildLimit = 3;
+        log = appendLog(log, "<b>" + esc(me.name) + "</b> draws 2 bonus cards and may build up to 3 districts.");
+      }
+
+      // Assassin/Thief: name a random eligible target most of the time. Magician
+      // and the Warlord's optional destroy are left unused by the AI for now - kept
+      // simple on purpose rather than guessing at a "good" swap/discard/destroy.
+      if (character.id === "assassin" || character.id === "thief") {
+        var minRank = character.rank;
+        var targets = CHARACTERS.filter(function (c) {
+          if (c.rank <= minRank) return false;
+          if (character.id === "thief" && s.killedCharacterId === c.id) return false;
+          return true;
+        });
+        if (targets.length && Math.random() < 0.75) {
+          var target = targets[Math.floor(Math.random() * targets.length)];
+          if (character.id === "assassin") {
+            patch.killedCharacterId = target.id;
+            log = appendLog(log, "<b>" + esc(me.name) + "</b> (Assassin) names the <b>" + target.name + "</b> to kill.");
+          } else {
+            patch.pendingRobbery = { thiefPlayerId: me.id, targetCharacterId: target.id };
+            log = appendLog(log, "<b>" + esc(me.name) + "</b> (Thief) names the <b>" + target.name + "</b> to rob.");
+          }
+        }
+      }
+
+      // Resource action: keep the hand stocked when it's thin, otherwise bank gold.
+      if (hand.length < 3) {
+        var drawn = deck.splice(0, RULES.drawCount);
+        if (drawn.length) {
+          drawn.sort(function (a, b) { return a.cost - b.cost; });
+          var kept = drawn.shift();
+          deck = deck.concat(drawn);
+          hand.push(kept);
+          log = appendLog(log, "<b>" + esc(me.name) + "</b> draws cards and keeps one.");
+        }
+      } else {
+        me.gold += RULES.goldAction;
+        log = appendLog(log, "<b>" + esc(me.name) + "</b> collects " + RULES.goldAction + " gold.");
+      }
+
+      // Build loop: always take the priciest affordable, non-duplicate card.
+      var builds = 0;
+      while (builds < buildLimit) {
+        var candidates = hand.filter(function (c) { return c.cost <= me.gold && !cityHasName(me.city, c.name); });
+        if (!candidates.length) break;
+        candidates.sort(function (a, b) { return b.cost - a.cost; });
+        var chosenCard = candidates[0];
+        hand = hand.filter(function (c) { return c.uid !== chosenCard.uid; });
+        me.gold -= chosenCard.cost;
+        me.city = me.city.concat([chosenCard]);
+        log = appendLog(log, "<b>" + esc(me.name) + "</b> builds the " + chosenCard.name + ".");
+        builds += 1;
+        if (!s.gameEndTriggered && !patch.gameEndTriggered && me.city.length >= RULES.completionSize) {
+          patch.gameEndTriggered = true; patch.gameEndTriggeredBy = me.id;
+          log = appendLog(log, "<b>" + esc(me.name) + "</b> has completed their city! The round will finish before scoring.");
+        }
+      }
+
+      entry.completed = true;
+      me.handSize = hand.length;
+      players[idx] = me;
+      patch.players = players;
+      patch.deck = deck;
+      patch.crownHolderId = crownHolderId;
+      patch.rank8ProtectedPlayerId = rank8Protected;
+      patch.revealedThisRound = appendRevealed(s.revealedThisRound, entry);
+      patch.log = log;
+
+      return Promise.all([
+        handRef(me.id).set({ round: s.round, cards: hand }),
+        stateRef().update(patch)
+      ]).then(function () { return advanceRankIfStillAt(character.rank); });
+    });
+  }
+
+  /* ============================== Profiles ============================== */
+
+  function refreshProfiles() {
+    if (!state) return;
+    var allPlayers = state.players || [];
+    // AI seats have no real platform identity to resolve - their name already
+    // lives on the player record itself.
+    allPlayers.filter(function (p) { return p.isAI; }).forEach(function (p) { profileCache[p.id] = { name: p.name }; });
+    if (!user) return;
+    var ids = allPlayers.filter(function (p) { return !p.isAI; }).map(function (p) { return p.id; });
+    if (!ids.length) return;
+    user.profiles(ids).then(function (ps) {
+      ids.forEach(function (id) { profileCache[id] = { name: ps[id].name || "Player" }; });
+      render();
+    }).catch(function () {});
+  }
+
+  /* ============================== Wire-up ============================== */
+
+  function subscribeAll() {
+    stateRef().onSnapshot(function (snap) {
+      if (!snap.exists) {
+        stateRef().set({
+          phase: "lobby", createdAt: Date.now(), hostId: null, players: [], round: 0,
+          crownHolderId: null, deck: [], discardFaceUp: [], pickOrderIds: [], pickCursor: 0,
+          rankIndex: 0, revealedThisRound: [], killedCharacterId: null, pendingRobbery: null,
+          rank8ProtectedPlayerId: null, gameEndTriggered: false, gameEndTriggeredBy: null,
+          finalScores: null, endedById: null, endedByName: null, log: ["The gates of the city stand open."]
+        }).catch(function () {});
+        return;
+      }
+      state = snap.data();
+      refreshProfiles();
+      watchRankTimeout();
+      maybeScheduleAiTick(state);
+      render();
+    }, function (e) { console.error("state error", e); });
+
+    secretRef(myId).onSnapshot(function (snap) { mySecret = snap.exists ? snap.data() : null; render(); }, function () {});
+    offerRef(myId).onSnapshot(function (snap) { myOffer = snap.exists ? snap.data() : null; render(); }, function () {});
+    handRef(myId).onSnapshot(function (snap) { myHand = snap.exists ? snap.data() : { cards: [] }; render(); }, function () {});
+  }
+
+  function boot() {
+    render();
+    Promise.all([
+      window.claude && window.claude.use ? window.claude.use("db") : Promise.resolve(null),
+      window.claude && window.claude.use ? window.claude.use("user") : Promise.resolve(null)
+    ]).then(function (res) {
+      db = res[0]; user = res[1];
+      if (!db || !user) { render(); return; }
+      return user.id().then(function (id) {
+        myId = id;
+        if (!myId) { render(); return; }
+        return user.me().then(function (me) {
+          myProfile = { name: me.name || "Player", avatarUrl: me.avatarUrl, color: me.color || "#8a7a5c" };
+          subscribeAll();
+        });
+      });
+    }).catch(function (e) { console.error(e); render(); });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

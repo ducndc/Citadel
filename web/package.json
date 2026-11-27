@@ -1,0 +1,13 @@
+{
+  "name": "citadels-night-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local/LAN server for Citadels Night - the browser Citadels game, without needing claude.ai.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
