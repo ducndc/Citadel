@@ -33,6 +33,10 @@
     "Please enter a number between ": { "vi": "Vui lòng nhập một số từ " },
     " and ": { "vi": " đến " },
     ".": { "vi": "." },
+    " (or type 'quit' to leave).": { "vi": " (hoặc gõ 'quit' để thoát)." },
+    "Type 'quit' or 'exit' at any menu prompt to leave the game.\n": {
+      "vi": "Gõ 'quit' hoặc 'exit' tại bất kỳ lựa chọn nào để thoát trò chơi.\n"
+    },
 
     "Name a character to assassinate": { "vi": "Chỉ đích danh một nhân vật để ám sát" },
     "Name a character to rob": { "vi": "Chỉ đích danh một nhân vật để cướp" },
@@ -62,6 +66,9 @@
       "vi": "Đây là trò chơi dùng chung một bàn phím: người chơi lần lượt\nthay nhau chơi, và màn hình sẽ được xóa giữa các lượt để\nkhông ai thấy bài hoặc nhân vật bí mật của người khác.\n\n"
     },
     "How many players? (": { "vi": "Số người chơi? (" },
+    " players needs a 9-character cast under the official rules, which isn't supported yet - only the base 8 characters (Assassin through Warlord) have working abilities. Please choose a different player count.": {
+      "vi": " người chơi cần bộ 9 nhân vật theo luật chính thức, hiện chưa được hỗ trợ - chỉ 8 nhân vật cơ bản (từ Sát Thủ đến Quân Phiệt) có năng lực hoạt động. Vui lòng chọn số người chơi khác."
+    },
     "-": { "vi": "-" },
     "): ": { "vi": "): " },
     "Player ": { "vi": "Người chơi " },

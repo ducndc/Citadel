@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -22,6 +23,36 @@ namespace {
 
 core::GameData loadGameData(core::Language language) {
     return core::GameData::loadFromDirectory(CITADELS_CONFIG_DIR, language);
+}
+
+// The real rules require a 9-character cast for 3 or 8 players (see
+// config/game_rules.json's rank9Rule.mandatoryPlayerCounts) - but every game
+// this CLI builds uses rules.defaultCharacterCast, which is the base 8. Only
+// those 8 have an ICharacterAbility implementation (see AbilityRegistry); a
+// 9th character would draft and sit there doing nothing, which is worse than
+// refusing clearly. So this player count isn't offered yet rather than being
+// silently rejected later by Game::create with no explanation.
+bool requiresUnsupportedNinthCharacter(const core::RulesConfig& rules, int playerCount) {
+    const auto& mandatory = rules.rank9MandatoryPlayerCounts;
+    return std::find(mandatory.begin(), mandatory.end(), playerCount) != mandatory.end();
+}
+
+int promptSupportedPlayerCount(const core::RulesConfig& rules, const i18n::Translator& t) {
+    while (true) {
+        int n = cli::readMenuChoice(t.tr("How many players? (") + std::to_string(rules.minPlayers) + t.tr("-") +
+                                         std::to_string(rules.maxPlayers) + t.tr("): "),
+                                     rules.minPlayers, rules.maxPlayers, t);
+        if (requiresUnsupportedNinthCharacter(rules, n)) {
+            std::cout << n
+                       << t.tr(
+                              " players needs a 9-character cast under the official rules, which isn't "
+                              "supported yet - only the base 8 characters (Assassin through Warlord) have "
+                              "working abilities. Please choose a different player count.")
+                       << "\n\n";
+            continue;
+        }
+        return n;
+    }
 }
 
 // Asked before anything else, so it has to work without a Translator yet -
@@ -69,6 +100,7 @@ int runHotseat() {
         "This is a local hotseat game: players take turns at the same\n"
         "keyboard, and the screen is cleared between turns so nobody\n"
         "sees another player's hand or secret character.\n\n");
+    std::cout << translator.tr("Type 'quit' or 'exit' at any menu prompt to leave the game.\n") << "\n";
 
     core::GameData data;
     try {
@@ -78,10 +110,7 @@ int runHotseat() {
         return 1;
     }
 
-    int playerCount = cli::readMenuChoice(
-        translator.tr("How many players? (") + std::to_string(data.rules.minPlayers) + translator.tr("-") +
-            std::to_string(data.rules.maxPlayers) + translator.tr("): "),
-        data.rules.minPlayers, data.rules.maxPlayers, translator);
+    int playerCount = promptSupportedPlayerCount(data.rules, translator);
 
     core::GameConfig config;
     config.characterCast = data.rules.defaultCharacterCast;
@@ -197,6 +226,14 @@ int runServer(int port, int playerCount) {
         data = loadGameData(language);
     } catch (const std::exception& e) {
         std::cerr << "Failed to load game data from " << CITADELS_CONFIG_DIR << ": " << e.what() << "\n";
+        return 1;
+    }
+
+    if (requiresUnsupportedNinthCharacter(data.rules, playerCount)) {
+        std::cerr << playerCount
+                   << " players needs a 9-character cast under the official rules, which isn't supported yet - "
+                      "only the base 8 characters (Assassin through Warlord) have working abilities. Please "
+                      "start the server with a different player count.\n";
         return 1;
     }
 
@@ -331,6 +368,7 @@ int runClient(const std::string& host, int port) {
 
     std::cout << translator.tr("Connected as ") << confirmedName << translator.tr(". Waiting for the other players...")
                << "\n";
+    std::cout << translator.tr("Type 'quit' or 'exit' at any menu prompt to leave the game.\n");
 
     cli::HotseatSession session(translator, /* solo = */ true);
     cli::ConsoleStrategy localUi(playerId, confirmedName, session, data.characters, translator);
@@ -418,25 +456,35 @@ void printUsage() {
 int main(int argc, char** argv) {
     std::vector<std::string> args(argv + 1, argv + argc);
 
-    if (args.empty()) {
-        return runHotseat();
-    }
-    if (args[0] == "--host" && args.size() == 3) {
-        int port = std::atoi(args[1].c_str());
-        int playerCount = std::atoi(args[2].c_str());
-        if (port <= 0 || playerCount <= 0) {
-            printUsage();
-            return 1;
+    // QuitRequested can come from a readMenuChoice() call anywhere downstream -
+    // the language prompt, player setup, or mid-game - so it unwinds all the
+    // way up through TurnManager/Game before landing here, the one place that
+    // knows every mode (hotseat/server/client) should just end cleanly on it
+    // rather than treat it as the kind of error the per-mode catches handle.
+    try {
+        if (args.empty()) {
+            return runHotseat();
         }
-        return runServer(port, playerCount);
-    }
-    if (args[0] == "--join" && args.size() == 3) {
-        int port = std::atoi(args[2].c_str());
-        if (port <= 0) {
-            printUsage();
-            return 1;
+        if (args[0] == "--host" && args.size() == 3) {
+            int port = std::atoi(args[1].c_str());
+            int playerCount = std::atoi(args[2].c_str());
+            if (port <= 0 || playerCount <= 0) {
+                printUsage();
+                return 1;
+            }
+            return runServer(port, playerCount);
         }
-        return runClient(args[1], port);
+        if (args[0] == "--join" && args.size() == 3) {
+            int port = std::atoi(args[2].c_str());
+            if (port <= 0) {
+                printUsage();
+                return 1;
+            }
+            return runClient(args[1], port);
+        }
+    } catch (const cli::QuitRequested&) {
+        std::cout << "\nYou left the game. Goodbye!\n";
+        return 0;
     }
 
     printUsage();

@@ -1,17 +1,28 @@
 #pragma once
 
+#include <exception>
 #include <string>
 
 #include "i18n/Strings.hpp"
 
 namespace citadels::cli {
 
+// Thrown by readMenuChoice when the player types "quit"/"exit" (case-insensitive)
+// instead of a menu number. Deliberately uncaught by anything in cli/ or net/ -
+// it is meant to unwind all the way up through TurnManager/Game to a single
+// catch in main(), which is the only place that knows how to end each of the
+// three run modes (hotseat/server/client) gracefully.
+struct QuitRequested : std::exception {
+    const char* what() const noexcept override { return "The player chose to quit."; }
+};
+
 void clearScreen();
 
 // Prompts (retrying on bad input) until the user enters an integer in
-// [minValue, maxValue], inclusive. The retry message is always English - this
-// overload is for the handful of prompts asked before a language has been
-// chosen yet (there is nothing to translate with).
+// [minValue, maxValue], inclusive, or throws QuitRequested if they type
+// "quit"/"exit" instead. The retry message is always English - this overload is
+// for the handful of prompts asked before a language has been chosen yet (there
+// is nothing to translate with).
 int readMenuChoice(const std::string& prompt, int minValue, int maxValue);
 
 // Same, but with the retry message run through `translator` - used for every
